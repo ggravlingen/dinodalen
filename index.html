@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dinodalen</title>
-<meta name="claude:search" content="Dinodalen är ett räknespel för små barn med dinosaurier. Man trycker sig runt i en dal med ett bo, en skog, en vulkan, en sjö, ett fossilberg och en grotta och räknar ägg, blad, stenar, dinoungar och ben medan roboten Bippo räknar högt med en svensk robotröst och visar poängen. Ett pek-och-klicka-spel för förskolebarn i färgglad tecknad stil, med tal från 1 till 50.">
+<meta name="claude:search" content="Dinodalen är ett räknespel för små barn med dinosaurier. Man trycker sig runt i en dal med ett bo, en skog, en vulkan, en sjö, ett fossilberg och en grotta och räknar ägg, blad, stenar, dinoungar och ben medan roboten Bippo räknar högt med en svensk robotröst. Ett pek-och-klicka-spel för förskolebarn i färgglad tecknad stil, med tal från 1 till 50.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2d6a4f">
 <link rel="icon" href="icons/icon-32.png" sizes="32x32">
@@ -34,7 +34,6 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .rb{pointer-events:auto;width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 4px 0 rgba(0,0,0,.18);display:grid;place-items:center;padding:0;color:#2d3b33;position:relative}
 .rb:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
 .rb svg{width:32px;height:32px}
-#book{width:auto;padding:0 16px 0 10px;border-radius:28px;display:flex;gap:4px;font-weight:800;font-size:26px}
 #adultbtn{position:absolute;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);border:3px solid #2d6a4f;background:var(--pan);color:inherit;border-radius:18px;padding:4px 10px 2px;display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:15px;line-height:1.1;min-width:64px;min-height:44px;overflow:hidden}
 #adultbtn svg{width:24px;height:24px}
 #adultbtn small{font-weight:500;font-size:13px;opacity:.75}
@@ -63,7 +62,9 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .eqp>b,.eq .op{font-weight:800;font-size:44px;line-height:1}
 .eq .op{color:#e76f51}
 .eqp .dots{gap:2px}.eqp .ones,.eqp .ten{padding:2px 3px;gap:2px}.eqp .d{width:9px;height:9px}
-.roboscore{font:800 26px 'Baloo 2',sans-serif;fill:#9ef0ff;text-anchor:middle}
+.robostar{transform-box:fill-box;transform-origin:center}
+#robo.party .robostar{animation:robostar .5s ease-in-out infinite alternate}
+@keyframes robostar{to{transform:scale(1.35) rotate(20deg);fill:#fff59d}}
 [hidden]{display:none!important}
 #panel{position:relative;background:var(--pan);min-height:150px;padding:10px 8px calc(env(safe-area-inset-bottom) + 10px) 6px;display:flex;align-items:center;gap:6px;border-top:5px solid #2d6a4f}
 #pc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
@@ -155,10 +156,6 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .pill{flex:1 1 140px;min-height:52px;border-radius:16px;border:3px solid #2d6a4f;background:transparent;font-weight:700;font-size:17px;padding:8px 12px}
 .pill.sel{background:#2d6a4f;color:#fff}
 .close{min-height:52px;border-radius:16px;border:0;background:var(--btn);color:#3b2a10;font-weight:800;font-size:20px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.stk{border:0;background:rgba(45,106,79,.1);border-radius:20px;padding:6px;display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:26px}
-.stk svg{width:100%;max-width:96px;aspect-ratio:1}
-.stk.none svg{opacity:.3;filter:grayscale(1)}
 #start{position:fixed;inset:0;z-index:20;background:#2d6a4f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
 #start h1{margin:0;font-size:clamp(44px,13vw,64px);line-height:1.05;color:#ffd166}
 #start p{margin:0;opacity:.85;font-size:17px;max-width:30ch}
@@ -176,7 +173,6 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
     <svg id="svg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid meet" aria-label="Spelvärld"></svg>
     <div id="top">
       <button id="home" class="rb" aria-label="Till kartan"><svg viewBox="0 0 32 32"><path d="M4 15 16 4l12 11M8 13v14h6v-8h4v8h6V13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button id="book" class="rb" aria-label="Dinoboken med klistermärken"><svg viewBox="0 0 32 32"><path d="M16 3l3.8 8 8.7 1-6.4 6 1.7 8.6L16 22.3 8.2 26.6 9.9 18 3.5 12l8.7-1z" fill="#ffb703" stroke="#c77d00" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="bookn">0</span></button>
       <span class="sp"></span>
     </div>
     <div id="fx" hidden></div>
@@ -206,28 +202,21 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
       <button class="pill" data-sound="0">Av</button>
     </div>
 <p style="font-size:14px;opacity:.75">Bippos röst: Alma (sv_SE-alma-medium) av yeagersthlm, licens CC BY 4.0, inspelad med talsyntesen Piper (öppen källkod).</p>
-    <button class="pill" id="reset">Nollställ klistermärken</button>
     <!-- __VERSION__ och __UPDATED__ byts ut av deploy-flödet (.github/workflows/deploy.yml) -->
     <p id="ver" data-v="__VERSION__" data-d="__UPDATED__" style="font-size:14px;opacity:.75"></p>
     <button class="close" id="adultclose">Stäng</button>
   </div>
 </div>
 
-<div id="bookv" class="ov" hidden>
-  <div class="card" role="dialog" aria-label="Dinoboken">
-    <div style="display:flex;align-items:center;gap:10px"><svg id="bookrobo" viewBox="-50 -72 100 144" style="width:56px;height:80px;flex:none" aria-hidden="true"></svg><h2>Dinoboken</h2></div>
-    <div class="grid" id="bookgrid"></div>
-    <button class="close" id="bookclose">Stäng</button>
-  </div>
-</div>
 
 <script>
 {
 const $=s=>document.querySelector(s);
 const svg=$('#svg'),panel=$('#pc'),fx=$('#fx'),robo=$('#robo');
 const KEY='dinodalen.v1';
-const S={mode:'L',stickers:{},sound:true,seen:false};
-try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');if(d&&typeof d==='object')Object.assign(S,d)}catch(e){}
+const S={mode:'L',sound:true,seen:false,last:null};
+// klistermärken finns inte längre: gammal sparad data läses, men stickers tas bort
+try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');if(d&&typeof d==='object'){Object.assign(S,d);delete S.stickers}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---------- tal på svenska ---------- */
@@ -246,7 +235,6 @@ const once=f=>{let d=0;return()=>{if(!d){d=1;f()}}};
 const ZACHE='Zackesaurus rex';
 const T={
   together:'Hmm, inte riktigt. Vi räknar tillsammans!',
-  sticker:'Du fick ett klistermärke! Bipp bopp!',
   mapAgain:'Var vill du gå? Tryck på en plats!',
   nestIntro:'Titta, ägg! Tryck på äggen så kläcks de. Vi räknar!',
   nestAsk:'Hur många dinobebisar blev det?',
@@ -282,9 +270,6 @@ const T={
   apPlusRight:(a,b)=>`Ja! ${sv(a)} plus ${sv(b)} blir ${sv(a+b)}!`,
   apMinusRight:(a,b)=>`Ja! ${sv(a)} minus ${sv(b)} blir ${sv(a-b)}!`,
   hi:'Hej! Jag är Bippo.',
-  book:'Din dinobok! Här är dina klistermärken.',
-  bookEmpty:'Din dinobok är tom. Spela för att få klistermärken!',
-  many:'Många!',
   welcome:'Hej! Jag är roboten Bippo. Välkommen till Dinodalen! Tryck på en plats.',
   welcomeBack:'Hej igen! Det är jag, Bippo. Var vill du gå?',
 };
@@ -412,7 +397,7 @@ const robot=()=>`<line x1="0" y1="-52" x2="0" y2="-66" stroke="#5c6f7b" stroke-w
 <rect x="-24" y="56" width="16" height="14" rx="4" fill="#5c6f7b"/><rect x="8" y="56" width="16" height="14" rx="4" fill="#5c6f7b"/>
 <rect x="-34" y="0" width="68" height="60" rx="14" fill="#b9cbd3"/>
 <rect class="scr" x="-24" y="10" width="48" height="36" rx="8" fill="#1f3b4d"/>
-<text class="roboscore" x="0" y="38">0</text>
+<path class="robostar" d="M0 15l3.5 7.2 7.9.9-5.8 5.4 1.5 7.8L0 32.4l-7.1 3.9 1.5-7.8-5.8-5.4 7.9-.9z" fill="#ffd166"/>
 <rect x="-40" y="-52" width="80" height="54" rx="18" fill="#d5e3ea"/>
 <rect x="-46" y="-36" width="8" height="20" rx="4" fill="#8fa3ad"/><rect x="38" y="-36" width="8" height="20" rx="4" fill="#8fa3ad"/>
 <circle cx="-16" cy="-28" r="11" fill="#fff"/><circle cx="16" cy="-28" r="11" fill="#fff"/><circle cx="-14" cy="-27" r="6" fill="#1f3b4d"/><circle cx="18" cy="-27" r="6" fill="#1f3b4d"/><circle cx="-12" cy="-29" r="2" fill="#fff"/><circle cx="20" cy="-29" r="2" fill="#fff"/>
@@ -473,7 +458,6 @@ const ICON={
   share:`<path d="M-38 30 L-28 -2 H28 L38 30Z" fill="#e76f51"/><path d="M-33 14 H33 M-12 -2 L-14 30 M12 -2 L14 30" stroke="#fff" stroke-width="5" opacity=".7"/><g transform="translate(-10 -10) rotate(-30) scale(.75)">${leafP}</g><g transform="translate(8 -14) rotate(25) scale(.75)">${leafP}</g><g transform="translate(0 -4) rotate(80) scale(.75)">${leafP}</g>`,
   cave:`<path d="M-38 30 Q-36 -32 0 -34 Q36 -32 38 30Z" fill="#3a3357"/><path d="M-20 30 Q-18 -8 0 -10 Q18 -8 20 30Z" fill="#14122a"/><g class="mblink"><circle cx="-6" cy="12" r="4.5" fill="#fff"/><circle cx="6" cy="12" r="4.5" fill="#fff"/><circle cx="-5" cy="13" r="2.2" fill="#14122a"/><circle cx="7" cy="13" r="2.2" fill="#14122a"/></g><circle cx="-14" cy="-2" r="2.5" fill="#fff59d"/>`,
 };
-const iconSvg=(id,vb='-46 -46 92 92')=>`<svg viewBox="${vb}" aria-hidden="true">${ICON[id]}</svg>`;
 const leafIcon=`<svg viewBox="-20 -20 40 40" aria-hidden="true">${leafP}</svg>`;
 const babyIcon=`<svg viewBox="-22 -24 44 44" aria-hidden="true">${baby('#7bc96f')}</svg>`;
 const boneIcon=`<svg viewBox="-20 -20 40 40" aria-hidden="true"><g transform="rotate(-30)">${bone}</g></svg>`;
@@ -517,14 +501,13 @@ function grid(cols,rows,x0,dx,y0,dy){const a=[];for(let r=0;r<rows;r++)for(let c
 /* ---------- belöning ---------- */
 const confetti=()=>Array.from({length:44},(_,i)=>`<i class="cf" style="left:${Math.random()*100}%;background:${COLS[i%6]};animation-delay:${(Math.random()*1.2).toFixed(2)}s"></i>`).join('');
 function celebrate(msg,id){
-  busy=true;S.stickers[id]=(S.stickers[id]||0)+1;save();updBook();sfx.chime();
+  busy=true;S.last=id;save();sfx.chime();
   fx.hidden=false;
   robo.classList.remove('flash');robo.getBoundingClientRect();robo.classList.add('flash');
-  const sc=robo.querySelector('.roboscore');if(sc){sc.textContent='+1';later(1800,updBook)}
   robo.classList.add('party');
   fx.innerHTML=confetti()+`<div class="fxb"><button class="big" id="re" aria-label="Spela igen"><svg viewBox="0 0 32 32"><path d="M26 16a10 10 0 1 1-3-7.1M26 4v6h-6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
   $('#re').onclick=()=>{audio();go(id)};
-  say(msg,()=>say(T.sticker));
+  say(msg);
 }
 
 /* ---------- platser ---------- */
@@ -553,13 +536,14 @@ window.allPhrases=()=>[...new Set([...scenePhrases('map'),...Object.keys(DYN).fl
 const scenes={};
 
 scenes.map={start(){
-  const next=PLACES.find(p=>!S.stickers[p.id])||PLACES[0];
+  // ledtråden pekar på platsen efter den senast klarade
+  const li=PLACES.findIndex(p=>p.id===S.last),next=PLACES[(li+1)%PLACES.length];
   const path=PLACES.map(p=>`${p.x},${p.y}`).join(' ');
   svg.innerHTML=bg('#bfe7f2','#8fd17a',62)+sun(340,36)+cloud(90,30,.8)+cloud(220,44,.6)
    +`<path d="M-400 70 Q-100 20 120 66 Q260 30 800 70 L800 90 L-400 90Z" fill="#74bd63"/>`
    +fern(-10,500,.8,'#5aa64a')+fern(410,250,.7,'#5aa64a')+fern(200,490,.5,'#6cb35a')+fern(200,200,.45,'#6cb35a')
    +`<polyline points="${path}" fill="none" stroke="#f1dca7" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${path}" fill="none" stroke="#e2c27d" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/>`
-   +PLACES.map((p,i)=>{const n=S.stickers[p.id]||0;return `<g data-t="place" data-i="${i}" transform="translate(${p.x} ${p.y})"><g class="in${p===next?' hint':''}"><circle r="50" fill="#fff" stroke="#2d6a4f" stroke-width="5"/>${ICON[p.id]}</g>${n?`<g transform="translate(36 -36)"><circle r="16" fill="#ffb703" stroke="#fff" stroke-width="3"/><text class="lbl sm" y="8" style="font-size:20px">${n}</text></g>`:''}</g>`}).join('')
+   +PLACES.map((p,i)=>`<g data-t="place" data-i="${i}" transform="translate(${p.x} ${p.y})"><g class="in${p===next?' hint':''}"><circle r="50" fill="#fff" stroke="#2d6a4f" stroke-width="5"/>${ICON[p.id]}</g></g>`).join('')
    +dino({x:next.x+(next.x<200?78:-78),y:next.y+8,s:.55,flip:next.x>200});
   panel.innerHTML=`<div class="ptitle">Dinodalen</div><div class="psub">Tryck på en plats</div>`;
   again=()=>say(T.mapAgain);
@@ -867,25 +851,15 @@ function go(id){
   if(id==='map'&&newVer){location.reload();return}
   if(id==='map')checkVer();
   gen++;busy=false;hush();robo.classList.remove('party');fx.innerHTML='';fx.hidden=true;cur=id;again=null;
-  svg.innerHTML='';panel.innerHTML='';$('#home').hidden=id==='map';$('#book').hidden=$('#adultbtn').hidden=id!=='map';updBook();
+  svg.innerHTML='';panel.innerHTML='';$('#home').hidden=id==='map';$('#adultbtn').hidden=id!=='map';
   scenes[id].start();
   preload(scenePhrases(id));
 }
 svg.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-t]');if(!t||busy)return;e.preventDefault();audio();scenes[cur].tap&&scenes[cur].tap(t.dataset.t,+t.dataset.i,t)});
 $('#home').onclick=()=>{audio();sfx.pop();go('map')};
 robo.innerHTML=`<svg viewBox="-50 -72 100 144" aria-hidden="true">${robot()}</svg>`;
-$('#bookrobo').innerHTML=robot();
 robo.onclick=()=>{audio();robo.classList.remove('wave');robo.getBoundingClientRect();robo.classList.add('wave');if(busy)return;if(again)again();else say(T.hi)};
 
-/* dinobok */
-function updBook(){const n=Object.values(S.stickers).reduce((a,b)=>a+(+b||0),0);$('#bookn').textContent=n;document.querySelectorAll('.roboscore').forEach(t=>t.textContent=n)}
-$('#book').onclick=()=>{audio();sfx.pop();
-  $('#bookgrid').innerHTML=PLACES.map(p=>{const n=S.stickers[p.id]||0;return `<button class="stk${n?'':' none'}" data-id="${p.id}" aria-label="${p.name}: ${n}">${iconSvg(p.id)}<span>${n}</span></button>`}).join('');
-  $('#bookgrid').querySelectorAll('.stk').forEach(b=>b.onclick=()=>{if(busy)return;const p=PLACES.find(x=>x.id===b.dataset.id),n=S.stickers[p.id]||0;say(p.name+'!',n?()=>say(n<=50?sv(n):T.many):null)});
-  $('#bookv').hidden=false;
-  const tot=+$('#bookn').textContent;if(!busy)say(tot?T.book:T.bookEmpty,tot?()=>say(tot<=50?sv(tot):T.many):null);
-};
-$('#bookclose').onclick=()=>{$('#bookv').hidden=true;if(!busy)hush()};
 
 /* vuxeninställningar: håll inne 3 s */
 const gear=$('#adultbtn');let ht=null;
@@ -898,17 +872,15 @@ function syncAdult(){
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('sel',b.dataset.mode===S.mode));
   document.querySelectorAll('[data-sound]').forEach(b=>b.classList.toggle('sel',(b.dataset.sound==='1')===!!S.sound));
 }
-function openAdult(){syncAdult();$('#reset').textContent='Nollställ klistermärken';$('#reset').dataset.arm='';$('#adult').hidden=false}
+function openAdult(){syncAdult();$('#adult').hidden=false}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;save();syncAdult()});
 document.querySelectorAll('[data-sound]').forEach(b=>b.onclick=()=>{S.sound=b.dataset.sound==='1';save();syncAdult()});
-$('#reset').onclick=()=>{const r=$('#reset');if(!r.dataset.arm){r.dataset.arm=1;r.textContent='Tryck igen för att nollställa';return}S.stickers={};save();updBook();r.dataset.arm='';r.textContent='Klart!'};
 $('#adultclose').onclick=()=>{$('#adult').hidden=true;hush();if(cur&&$('#start').hidden)go(cur)};
 
 /* start */
 $('#herosvg').innerHTML=dino({x:-20,y:0,s:1,c:'#8fd17a'})+`<g transform="translate(70 22) scale(.7)">${baby('#f6bd60')}</g><g transform="translate(-80 30) scale(.5)">${egg(1)}</g>`;
 function boot(d){
-  if(d&&typeof d==='object'&&d.stickers)Object.assign(S,d);
-  updBook();
+  if(d&&typeof d==='object'&&d.mode){Object.assign(S,d);delete S.stickers}
   $('#go').onclick=()=>{audio();preload(scenePhrases('map'));sfx.chime();$('#start').hidden=true;go('map');say(S.seen?T.welcomeBack:T.welcome);S.seen=true;save()};
 }
 window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));

@@ -16,7 +16,7 @@ Ett räknespel för barn runt 4–5 år. Hela spelet ligger i `index.html` (HTML
 - Allt Bippo säger finns i objektet `T` i `index.html`. Spelet säger bara text som har en inspelad fil i `voice/manifest.json`; det finns ingen talsyntes i webbläsaren. Ändrar eller lägger du till en replik måste den spelas in igen enligt README (`tools/dump_phrases.js` och `tools/make_voice.py`, rösten `sv_SE-alma-medium` i Piper). En replik som saknas blir tyst.
 - Rösten Alma har licensen CC BY 4.0 och krediteras i README och i vuxenmenyn. Behåll erkännandet.
 - Robotklangen läggs på i webbläsaren med WebAudio (`robotIn()`), inte i ljudfilerna.
-- Inställningar och klistermärken sparas i `localStorage` under nyckeln `dinodalen.v1`. Behåll nyckeln och formatet, eller konvertera gammal data, så att barnen inte tappar sina klistermärken.
+- Inställningar (svårighetsgrad, ljud, om spelet startats förut och senast klarade plats) sparas i `localStorage` under nyckeln `dinodalen.v1`. Behåll nyckeln och formatet, eller konvertera gammal data. Klistermärken finns inte längre; gammal `stickers`-data ignoreras.
 - Svårighetsgraden styrs av `R` (talområden per plats för `L` = Lillen och `S` = Stora). För Äppelträdet (`apple`) är det andra talet den största summan i plus och minus, och replikerna för alla par tas fram av `applePhrases()`. För Picknicken (`share`) är talen antal blad per dino; Lillen har alltid 2 dinosaurier och Stora 2–3, och replikerna tas fram av `sharePhrases()`.
 - Ingen lek får ha "game over". Fel svar leder till att Bippo räknar tillsammans med barnet.
 - Testa på en smal mobilskärm (360 px bred): Bippo och tre svarsknappar ska få plats på en rad.
