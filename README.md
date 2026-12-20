@@ -1,1 +1,52 @@
-# dinodalen
+# Dinodalen
+
+Ett räknespel för barn runt 4–5 år. Man trycker sig runt i en dal med dinosaurier
+och räknar ägg, blad, stenar, dinoungar, ben och eldflugor. Roboten Bippo läser upp
+allt på svenska och visar poängen, så barnen behöver inte kunna läsa.
+
+**Spela:** https://ggravlingen.github.io/dinodalen/
+
+## Platser
+
+| Plats | Vad man gör |
+|---|---|
+| Boet | Kläcker ägg och räknar dinobebisarna |
+| Ormbunksskogen | Matar långhalsen med rätt antal blad |
+| Vulkanen | Räknar stenarna som vulkanen spottar ut |
+| Sjön | Hjälper dinoungar upp på flottar med tio platser |
+| Fossilberget | Gräver fram tiohögar och enstaka ben, upp till 50 |
+| Grottan | Tänder åtta eldflugor |
+
+**För vuxna:** På startskärmen finns "Inställningar för vuxna". I spelet: håll inne
+knappen "Vuxna" på kartan i tre sekunder. Där väljer man **Lillen** (mest tal 1–10)
+eller **Stora** (tal upp till 50).
+
+## Filer
+
+- `index.html` – hela spelet (HTML, CSS, JavaScript och SVG-grafik i en fil)
+- `voice/` – Bippos inspelade repliker (MP3) och `manifest.json` (text → fil)
+- `tools/` – skript för att spela in replikerna igen
+
+## Spela in rösten igen
+
+Alla repliker finns i objektet `T` i `index.html`. Ändrar du en mening, gör så här:
+
+```sh
+pip install piper-tts
+# ladda ner sv_SE-alma-medium.onnx och .onnx.json från
+# https://huggingface.co/rhasspy/piper-voices/tree/main/sv/sv_SE/alma/medium
+python3 -m http.server 8765 &
+node tools/dump_phrases.js > phrases.json
+python3 tools/make_voice.py phrases.json sv_SE-alma-medium.onnx voice
+```
+
+Kräver `ffmpeg`. Befintliga filer hoppas över, så bara nya repliker spelas in.
+Robotklangen läggs på i spelet när ljudet spelas upp.
+
+## Erkännanden
+
+- Röst: **Alma** (`sv_SE-alma-medium`) av yeagersthlm,
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+  https://huggingface.co/yeagersthlm/piper-voice-sv-alma
+- Talsyntes: [Piper](https://github.com/rhasspy/piper)
+- Typsnitt: [Baloo 2](https://fonts.google.com/specimen/Baloo+2) (SIL Open Font License)
