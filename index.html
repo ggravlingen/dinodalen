@@ -132,6 +132,11 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 @keyframes dunk{0%,62%{transform:translateY(0)}70%,80%{transform:translateY(32px)}88%{transform:translateY(-4px)}93%,100%{transform:translateY(0)}}
 #svg .ripple{animation:ripple 7s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes ripple{0%,66%{opacity:0;transform:scale(.6)}72%{opacity:.9;transform:scale(1)}82%{opacity:0;transform:scale(2)}100%{opacity:0}}
+.fxsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.flow{stroke-dasharray:100;stroke-dashoffset:100;animation:lavaflow 4.2s ease-out forwards}
+@keyframes lavaflow{0%{stroke-dashoffset:100}40%{stroke-dashoffset:0;stroke:#ff7b2e;opacity:1}75%{stroke:#b5451b;opacity:.9}100%{stroke-dashoffset:0;stroke:#8d5a3b;opacity:0}}
+.lavaglow{animation:lavaglow 1.6s ease-in-out infinite alternate}
+@keyframes lavaglow{to{fill:#ffa94d}}
 .sdog .cape{animation:flap .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:100% 40%}
 @keyframes flap{from{transform:scaleY(1) skewY(0)}to{transform:scaleY(.82) skewY(4deg)}}
 .ff .halo{opacity:.12;transition:opacity .4s}.ff.on .halo{opacity:.9}
@@ -369,6 +374,7 @@ const sfx={
   bell:k=>{const f=440*Math.pow(2,k/12);tone(f,f*1.001,.6,'sine',.16)},
   snore:()=>tone(90,60,.8,'sawtooth',.05),
   burp:()=>{tone(150,70,.38,'sawtooth',.13);tone(120,60,.3,'square',.05,.08);noise(.3,.1,320)},
+  whoosh:()=>{noise(.6,.22,2400);tone(260,820,.5,'sine',.04)},
   giggle:()=>[0,.09,.18].forEach((d,i)=>tone(700+i*120,900+i*120,.07,'sine',.12,d)),
   beep:()=>{tone(1200,1200*1.001,.05,'square',.04);tone(1600,1600*1.001,.05,'square',.04,.07)},
 };
@@ -608,20 +614,30 @@ scenes.volcano={start(){
   this.cells=grid(6,2,45,62,362,74).slice(0,n);
   svg.innerHTML=bg('#ffcf9e','#7a5c45',300)+cloud(320,50,.7)
    +`<path d="M-400 300 L-100 170 L60 300Z M300 300 L420 190 L800 300Z" fill="#c98e6b"/>`
-   +`<g data-t="volcano" transform="translate(200 220)"><g class="in hint"><polygon points="-95,82 -35,-78 35,-78 95,82" fill="#8d5a3b"/><polygon points="-35,-78 35,-78 20,-50 -20,-50" fill="#6e4329"/><ellipse cx="0" cy="-78" rx="35" ry="9" fill="#ff6b35"/><path d="M-12 -78 q-6 40 4 64 q10 -30 6 -64z M14 -78 q4 24 -2 40 q-6 -20 -4 -40z" fill="#ff8c42"/></g></g>`
+   +`<g data-t="volcano" transform="translate(200 220)"><g class="in hint"><polygon points="-95,82 -35,-78 35,-78 95,82" fill="#8d5a3b"/><polygon points="-35,-78 35,-78 20,-50 -20,-50" fill="#6e4329"/><g id="lava" pointer-events="none"></g><ellipse class="lavaglow" cx="0" cy="-78" rx="35" ry="9" fill="#ff6b35"/><path d="M-12 -78 q-6 40 4 64 q10 -30 6 -64z M14 -78 q4 24 -2 40 q-6 -20 -4 -40z" fill="#ff8c42"/></g></g>`
    +`<ellipse cx="80" cy="470" rx="40" ry="8" fill="#5e4535"/><ellipse cx="330" cy="330" rx="30" ry="6" fill="#5e4535"/>`+sign(320,282,'Melvins vulkan')+`<g id="rocks"></g>`;
   panel.innerHTML=`<div class="tgt">${rockIcon}<b class="num">?</b></div>`;
   again=()=>this.erupted?say(T.volcanoAsk):say(T.volcanoTap);again();
-  this.fly(rand(3000,6000));
+  this.lava(rand(1500,3000));
+},lava(ms){
+  // Lava rinner ner längs vulkanens sida ibland, mörknar och bleknar bort.
+  later(ms,()=>{const box=$('#lava');if(!box)return;
+    const sd=Math.random()<.5?-1:1,x0=sd*rand(8,26),x1=sd*rand(48,72),y1=rand(10,55),mx=(x0+x1)/2+sd*rand(-6,6);
+    box.insertAdjacentHTML('beforeend',`<path class="flow" pathLength="100" d="M${x0} -76 Q${mx} ${(y1-76)/2-10} ${x1} ${y1}" stroke="#ff7b2e" stroke-width="${rand(10,14)}" fill="none" stroke-linecap="round"/>`);
+    const f=box.lastElementChild;later(4400,()=>f.remove());
+    this.lava(rand(3000,6000));
+  });
 },fly(ms){
-  // Superhjältevalpen flyger förbi från vänster eller höger, på slumpad höjd i övre halvan.
+  // Belöning: superhjältevalpen flyger förbi över firandet, från vänster eller höger, på mitten-höjd.
   later(ms,()=>{
-    const g=gen,ltr=Math.random()<.5,y0=rand(30,230),x0=ltr?-160:560,x1=ltr?560:-160,dur=rand(3200,4200),t0=performance.now();
-    $('#rocks').insertAdjacentHTML('beforebegin',`<g class="sdog" pointer-events="none" transform="translate(${x0} ${y0})"><g transform="scale(${ltr?.85:-.85} .85)">${superdog}</g></g>`);
-    const el=$('#rocks').previousElementSibling;
+    let layer=fx.querySelector('.fxsvg');
+    if(!layer){fx.insertAdjacentHTML('beforeend','<svg class="fxsvg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>');layer=fx.querySelector('.fxsvg')}
+    const g=gen,ltr=Math.random()<.5,y0=rand(120,200),x0=ltr?-160:560,x1=ltr?560:-160,dur=rand(3000,3600),t0=performance.now();
+    layer.insertAdjacentHTML('beforeend',`<g class="sdog" transform="translate(${x0} ${y0})"><g transform="scale(${ltr?.95:-.95} .95)">${superdog}</g></g>`);
+    const el=layer.lastElementChild;sfx.whoosh();
     const step=now=>{if(g!==gen){el.remove();return}const p=Math.min(1,(now-t0)/dur);
-      el.setAttribute('transform',`translate(${(x0+(x1-x0)*p).toFixed(1)} ${(y0-18*Math.sin(Math.PI*p)+6*Math.sin(p*Math.PI*6)).toFixed(1)})`);
-      if(p<1)requestAnimationFrame(step);else{el.remove();this.fly(rand(8000,14000))}};
+      el.setAttribute('transform',`translate(${(x0+(x1-x0)*p).toFixed(1)} ${(y0-24*Math.sin(Math.PI*p)+6*Math.sin(p*Math.PI*6)).toFixed(1)})`);
+      if(p<1)requestAnimationFrame(step);else{el.remove();this.fly(rand(5000,7000))}};
     requestAnimationFrame(step);
   });
 },tap(t,i,el){
@@ -639,7 +655,7 @@ scenes.volcano={start(){
   if(t==='rock'&&!el.dataset.done&&this.erupted){el.dataset.done=1;const c=++this.c;el.querySelector('.lbl').textContent=c;pop(el);sfx.pop();say(sv(c))}
 },ask(){
   busy=false;const els=[...svg.querySelectorAll('[data-t=rock]')];
-  const again2=()=>{this.c=0;els.forEach(e=>delete e.dataset.done);choices(this.n,1,()=>celebrate(T.volcanoRight(this.n),'volcano'),()=>countTogether(els,()=>{busy=false;again2()}))};
+  const again2=()=>{this.c=0;els.forEach(e=>delete e.dataset.done);choices(this.n,1,()=>{celebrate(T.volcanoRight(this.n),'volcano');this.fly(300)},()=>countTogether(els,()=>{busy=false;again2()}))};
   say(T.volcanoAsk);again2();
 }};
 
