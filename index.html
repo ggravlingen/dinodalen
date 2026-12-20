@@ -116,6 +116,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 @keyframes dunk{0%,62%{transform:translateY(0)}70%,80%{transform:translateY(32px)}88%{transform:translateY(-4px)}93%,100%{transform:translateY(0)}}
 #svg .ripple{animation:ripple 7s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes ripple{0%,66%{opacity:0;transform:scale(.6)}72%{opacity:.9;transform:scale(1)}82%{opacity:0;transform:scale(2)}100%{opacity:0}}
+.sdog .cape{animation:flap .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:100% 40%}
+@keyframes flap{from{transform:scaleY(1) skewY(0)}to{transform:scaleY(.82) skewY(4deg)}}
 .ff .halo{opacity:.12;transition:opacity .4s}.ff.on .halo{opacity:.9}
 .ff .core{fill:#a59b5a;transition:fill .3s}.ff.on .core{fill:#fff59d}
 /* overlays */
@@ -409,6 +411,28 @@ const rock='<circle r="19" fill="#6d6875"/><circle cx="-6" cy="-6" r="6" fill="#
 const bone='<g fill="#fffaf0" stroke="#c9b79c" stroke-width="1.2"><rect x="-13" y="-3.5" width="26" height="7" rx="3.5"/><circle cx="-14" cy="-4" r="4.5"/><circle cx="-14" cy="4" r="4.5"/><circle cx="14" cy="-4" r="4.5"/><circle cx="14" cy="4" r="4.5"/></g>';
 function bundle(){let h='';for(let k=0;k<10;k++){const x=2+k*3.8;h+=`<rect x="${x}" y="4" width="3" height="110" rx="1.5" fill="#fffaf0" stroke="#c9b79c" stroke-width=".6"/><circle cx="${x+1.5}" cy="4" r="2.6" fill="#fffaf0"/><circle cx="${x+1.5}" cy="114" r="2.6" fill="#fffaf0"/>`}return h+'<rect x="-1" y="52" width="43" height="9" rx="3" fill="#e63946"/>'}
 /* Patriks lilla snälla monster: tittar fram bakom en sten i grottan */
+/* superhjältevalpen som flyger förbi vid Melvins vulkan (blå mantel och blå keps), tittar åt höger */
+const superdog=`<g class="cape"><path d="M14 -10 Q-22 -26 -72 -22 Q-60 -10 -68 0 Q-56 6 -64 16 Q-24 14 10 4Z" fill="#2f6fdb"/><path d="M14 -10 Q-22 -26 -72 -22 Q-40 -12 10 0Z" fill="#1f4fa8" opacity=".45"/><path d="M-44 -6 l2 4 4.4.5 -3.3 3 1 4.3 -4.1-2.3 -4.1 2.3 1-4.3 -3.3-3 4.4-.5z" fill="#ffd166"/></g>
+<path d="M-26 -4 Q-40 -10 -46 -24 Q-36 -20 -24 -12Z" fill="#5a3a22"/>
+<rect x="-50" y="6" width="26" height="11" rx="5.5" fill="#d9a25f" transform="rotate(12 -38 11)"/>
+<ellipse cx="-4" cy="3" rx="32" ry="17" fill="#d9a25f"/>
+<path d="M-34 -2 Q-20 -16 8 -14 Q14 -6 6 -2 Q-16 -6 -34 2Z" fill="#5a3a22"/>
+<ellipse cx="2" cy="10" rx="20" ry="8" fill="#f6e2c0"/>
+<rect x="24" y="5" width="32" height="11" rx="5.5" fill="#d9a25f"/><rect x="20" y="13" width="30" height="10" rx="5" fill="#d9a25f"/>
+<circle cx="56" cy="10.5" r="6" fill="#f6e2c0"/><circle cx="50" cy="18" r="5.5" fill="#f6e2c0"/>
+<g transform="translate(34 -14) scale(1.15)">
+ <path d="M-14 -12 L-20 -40 L-2 -20Z" fill="#d9a25f"/><path d="M-13 -16 L-17 -33 L-6 -20Z" fill="#f2b8a0"/>
+ <path d="M6 -18 L16 -42 L20 -14Z" fill="#d9a25f"/><path d="M9 -19 L15 -35 L17 -17Z" fill="#f2b8a0"/>
+ <circle cx="0" cy="0" r="20" fill="#d9a25f"/>
+ <path d="M-20 -2 Q-18 -18 -2 -20 Q-6 -8 -16 6Z" fill="#5a3a22" opacity=".85"/>
+ <ellipse cx="17" cy="7" rx="13" ry="9.5" fill="#f6e2c0"/><ellipse cx="10" cy="-1" rx="9" ry="8" fill="#f6e2c0"/>
+ <ellipse cx="28" cy="3" rx="5.5" ry="4.2" fill="#222"/>
+ <path d="M16 13 Q22 17 28 12" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+ <circle cx="7" cy="-6" r="6.5" fill="#fff"/><circle cx="8.5" cy="-5.5" r="4.4" fill="#5a3a22"/><circle cx="9" cy="-5.5" r="2.4" fill="#111"/><circle cx="10.5" cy="-8" r="1.5" fill="#fff"/>
+ <circle cx="4" cy="6" r="3.6" fill="#ff8fa3" opacity=".6"/>
+ <path d="M-15 -12 Q-10 -30 6 -28 Q20 -26 20 -14 Q2 -18 -15 -12Z" fill="#2f6fdb"/><path d="M14 -16 Q26 -18 32 -12 Q22 -10 16 -12Z" fill="#1f4fa8"/>
+ <path d="M2 -26 l2 4 4.4.5 -3.3 3 1 4.3 -4.1-2.3 -4.1 2.3 1-4.3 -3.3-3 4.4-.5z" fill="#ffd166"/>
+</g>`;
 const monster=`<g class="mbody"><path d="M-14 -24 l-6 -14 l12 8Z M14 -24 l6 -14 l-12 8Z" fill="#f6bd60"/><ellipse cx="0" cy="0" rx="28" ry="30" fill="#7fd1b9"/><ellipse cx="0" cy="8" rx="17" ry="15" fill="#b8eadb"/>
 <g class="meyes"><circle cx="-10" cy="-8" r="8" fill="#fff"/><circle cx="10" cy="-8" r="8" fill="#fff"/><circle cx="-9" cy="-7" r="4" fill="#1f3b4d"/><circle cx="11" cy="-7" r="4" fill="#1f3b4d"/><circle cx="-8" cy="-9" r="1.4" fill="#fff"/><circle cx="12" cy="-9" r="1.4" fill="#fff"/></g>
 <path d="M-8 6 Q0 13 8 6" stroke="#1f3b4d" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="-18" cy="3" r="4" fill="#ff8fa3" opacity=".6"/><circle cx="18" cy="3" r="4" fill="#ff8fa3" opacity=".6"/>
@@ -579,6 +603,18 @@ scenes.volcano={start(){
    +`<ellipse cx="80" cy="470" rx="40" ry="8" fill="#5e4535"/><ellipse cx="330" cy="330" rx="30" ry="6" fill="#5e4535"/>`+sign(320,282,'Melvins vulkan')+`<g id="rocks"></g>`;
   panel.innerHTML=`<div class="tgt">${rockIcon}<b class="num">?</b></div>`;
   again=()=>this.erupted?say(T.volcanoAsk):say(T.volcanoTap);again();
+  this.fly(rand(3000,6000));
+},fly(ms){
+  // Superhjältevalpen flyger förbi från vänster eller höger, på slumpad höjd i övre halvan.
+  later(ms,()=>{
+    const g=gen,ltr=Math.random()<.5,y0=rand(30,230),x0=ltr?-160:560,x1=ltr?560:-160,dur=rand(3200,4200),t0=performance.now();
+    $('#rocks').insertAdjacentHTML('beforebegin',`<g class="sdog" pointer-events="none" transform="translate(${x0} ${y0})"><g transform="scale(${ltr?.85:-.85} .85)">${superdog}</g></g>`);
+    const el=$('#rocks').previousElementSibling;
+    const step=now=>{if(g!==gen){el.remove();return}const p=Math.min(1,(now-t0)/dur);
+      el.setAttribute('transform',`translate(${(x0+(x1-x0)*p).toFixed(1)} ${(y0-18*Math.sin(Math.PI*p)+6*Math.sin(p*Math.PI*6)).toFixed(1)})`);
+      if(p<1)requestAnimationFrame(step);else{el.remove();this.fly(rand(8000,14000))}};
+    requestAnimationFrame(step);
+  });
 },tap(t,i,el){
   if(t==='volcano'){
     if(this.erupted)return;this.erupted=true;busy=true;
