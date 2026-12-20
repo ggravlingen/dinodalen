@@ -275,7 +275,7 @@ function robotIn(){
 function talk(on,id){if(on||id===sayId)robo.classList.toggle('talk',on)}
 function hush(){sayId++;robo.classList.remove('talk');if(curSrc){curSrc.onended=null;try{curSrc.stop()}catch(e){}curSrc=null}}
 window.__missing=[];
-function say(text,then){
+function say(text,then,retry){
   hush();
   const g=gen,id=sayId;
   const fin=once(()=>{if(id!==sayId)return;talk(false,id);curSrc=null;if(then&&g===gen)then()});
@@ -284,15 +284,34 @@ function say(text,then){
   load(text).then(b=>{
     if(id!==sayId)return;
     if(!b){if(MAN&&!MAN[text])window.__missing.push(text);setTimeout(fin,500);return}
+    if(ac.state!=='running')audio();
     const src=ac.createBufferSource();src.buffer=b;src.connect(robotIn());src.onended=fin;curSrc=src;src.start();
+    // Står ljudklockan still trots att ljudet ska spelas har ljudet fastnat: bygg om och försök en gång till.
+    const t0=ac.currentTime,ctx=ac;
+    setTimeout(()=>{if(id===sayId&&ctx===ac&&ac.currentTime-t0<.05&&!retry){acBad=true;audio();say(text,then,true)}},600);
     setTimeout(fin,(b.duration+1.5)*1000);
   });
 }
 function later(ms,f){const g=gen;setTimeout(()=>{if(g===gen)f()},ms)}
 
 /* ---------- ljudeffekter ---------- */
-let ac=null;
-function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+/* Ljudet kan fastna när hörlurar kopplas in eller ur (eller efter ett samtal): då byggs
+   ljudmotorn upp igen. audio() körs vid varje tryck, så nästa tryck får igång ljudet. */
+let ac=null,acBad=false;
+function mkAudio(){
+  hush();
+  try{if(ac&&ac.state!=='closed')ac.close().catch(()=>{})}catch(e){}
+  ac=null;vin=null;bufs.clear();acBad=false;
+  try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  if(ac)ac.onstatechange=()=>{if(ac&&ac.state!=='running'&&ac.state!=='suspended')acBad=true};
+}
+function audio(){
+  if(!ac||acBad||ac.state==='closed')mkAudio();
+  if(ac&&ac.state!=='running'){const p=ac.resume();if(p&&p.catch)p.catch(()=>{acBad=true})}
+}
+document.addEventListener('pointerdown',audio,true);
+navigator.mediaDevices?.addEventListener?.('devicechange',()=>{acBad=true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&ac.state!=='running'){const p=ac.resume();if(p&&p.catch)p.catch(()=>{acBad=true})}});
 function tone(f1,f2,d,type='sine',v=.18,delay=0){if(!ac||!S.sound)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.05)}
 function noise(d,v=.2,f=1200,delay=0){if(!ac||!S.sound)return;const t=ac.currentTime+delay,len=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,len,ac.sampleRate),ch=b.getChannelData(0);for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);const s=ac.createBufferSource();s.buffer=b;const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=f;const g=ac.createGain();g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(ac.destination);s.start(t)}
 const sfx={
