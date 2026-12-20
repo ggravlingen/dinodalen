@@ -234,7 +234,7 @@ const T={
   fosDone:t=>{const tn=Math.floor(t/10),on=t%10;return `${tn===1?'En tiohög':sv(tn)+' tiohögar'}${on?` och ${cnt(on,'ett ben','ben')}`:''}. Det blir ${sv(t)}!`},
   caveIntro:'Det är mörkt i grottan. Tryck på eldflugorna så de lyser!',
   shh:'Schh! Dinon sover.',
-  caveDone:'Åtta eldflugor lyser! Så fint det blev i grottan.',
+  caveDone:n=>`${cnt(n,'En eldfluga lyser','eldflugor lyser')}! Så fint det blev i grottan.`,
   apStart:a=>`Dinon har ${a===1?'ett äpple':sv(a)+' äpplen'} i korgen.`,
   apPlus:b=>`Tryck på trädet så ramlar ${b===1?'ett äpple':sv(b)+' äpplen'} till ner!`,
   apMinus:b=>`Dinon är hungrig. Mata dinon med ${b===1?'ett äpple':sv(b)+' äpplen'}!`,
@@ -428,12 +428,12 @@ const PLACES=[
   {id:'fossils',name:'Fossilberget',x:300,y:176},
   {id:'cave',name:'Grottan',x:95,y:122},
 ];
-const R={nest:{L:[1,5],S:[3,10]},forest:{L:[1,6],S:[5,15]},volcano:{L:[1,6],S:[4,12]},lake:{L:[3,10],S:[8,20]},apple:{L:[2,5],S:[2,10]},fossils:{L:[10,20],S:[10,50]}};
+const R={nest:{L:[1,5],S:[3,10]},forest:{L:[1,6],S:[5,15]},volcano:{L:[1,6],S:[4,12]},lake:{L:[3,10],S:[8,20]},apple:{L:[2,5],S:[2,10]},fossils:{L:[10,20],S:[10,50]},cave:{L:[3,8],S:[5,12]}};
 const pick=id=>rand(...R[id][S.mode]);
 const range=id=>{const a=[];for(let n=Math.min(R[id].L[0],R[id].S[0]);n<=Math.max(R[id].L[1],R[id].S[1]);n++)a.push(n);return a};
 const NUMS=Array.from({length:50},(_,i)=>sv(i+1));
 const STAT=Object.values(T).filter(v=>typeof v==='string');
-const DYN={nest:[T.nestRight],forest:[T.forestIntro,T.forestDone],volcano:[T.volcanoRight],lake:[T.lakeIntro,T.lakeDone],fossils:[T.fosIntro,T.fosOnes,T.fosDone]};
+const DYN={nest:[T.nestRight],forest:[T.forestIntro,T.forestDone],volcano:[T.volcanoRight],lake:[T.lakeIntro,T.lakeDone],cave:[T.caveDone],fossils:[T.fosIntro,T.fosOnes,T.fosDone]};
 const apPairs=()=>{const m=R.apple.S[1],a=[];for(let x=1;x<=m;x++)for(let y=1;x+y<=m;y++)a.push([x,y]);return a};
 DYN.apple=[];
 const applePhrases=()=>{const o=[];for(let n=1;n<=R.apple.S[1];n++)o.push(T.apStart(n),T.apPlus(n),T.apMinus(n));apPairs().forEach(([x,y])=>o.push(T.apPlusRight(x,y),T.apMinusRight(x+y,y)));return o};
@@ -650,8 +650,8 @@ tap(t,i,el){
 }};
 
 scenes.cave={start(){
-  this.c=0;const N=this.N=8;
-  this.f=Array.from({length:N},(_,i)=>({x:50+(i%4)*100+rand(-15,15),y:140+Math.floor(i/4)*115+rand(-15,15)}));
+  this.c=0;const N=this.N=pick('cave');
+  this.f=grid(4,3,50,100,130,95).slice(0,N).map(([x,y])=>({x:x+rand(-10,10),y:y+rand(-8,8)}));
   svg.innerHTML=bg('#1d1b33','#2f2a4a',390)
    +`<path d="M-400 -400 H800 V600 H-400Z M20 520 Q0 120 120 40 Q200 0 280 40 Q400 120 380 520Z" fill="#3a3357" fill-rule="evenodd"/>`
    +`<path d="M100 48 l12 40 l10 -36 M170 22 l8 50 l10 -48 M240 26 l10 34 l8 -30 M300 60 l6 30 l10 -26" fill="#3a3357"/>`
@@ -667,7 +667,7 @@ scenes.cave={start(){
   if(t!=='ff')return;const g=el.querySelector('.ff');if(g.classList.contains('on'))return;
   g.classList.add('on');pop(el);sfx.bell(this.c*2);const c=++this.c;showTarget(ffIcon,this.N,c);
   if(c<this.N){say(sv(c));return}
-  busy=true;say(sv(c),()=>celebrate(T.caveDone,'cave'));
+  busy=true;say(sv(c),()=>celebrate(T.caveDone(this.N),'cave'));
 }};
 
 /* ---------- navigering ---------- */
