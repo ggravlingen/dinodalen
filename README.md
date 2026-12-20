@@ -16,7 +16,7 @@ allt på svenska och visar poängen, så barnen behöver inte kunna läsa.
 | Sjön | Hjälper dinoungar upp på flottar med tio platser |
 | Äppelträdet | Plus och minus: äpplen ramlar ner i korgen eller äts upp, och man svarar hur många det blir |
 | Picknicken | Dela lika: man delar ut blad så att 2–3 dinosaurier får lika många, och svarar hur många var och en fick |
-| Fossilberget | Gräver fram tiohögar och enstaka ben, upp till 50 |
+| Fossilberget | Gräver fram stora högar med tio ben och enstaka ben, upp till 50 |
 | Grottan | Tänder åtta eldflugor |
 
 **Installera:** Öppna sidan i mobilen och välj *Lägg till på hemskärmen* (Safari: dela-knappen; Chrome: menyn). Då startar spelet i helskärm som en app, och när det har laddats en gång fungerar det utan internet, med Bippos röst och allt.
