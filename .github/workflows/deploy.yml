@@ -29,11 +29,11 @@ jobs:
           fetch-depth: 0
       - uses: actions/configure-pages@v6
       - name: Samla ihop sidan
-        # Bara spelet och Bippos röstfiler publiceras, inte README, CLAUDE.md eller tools/.
+        # Bara spelet, Bippos röstfiler och det som behövs för att installera det publiceras, inte README, CLAUDE.md eller tools/.
         run: |
           mkdir _site
-          cp index.html _site/
-          cp -r voice _site/
+          cp index.html manifest.webmanifest sw.js _site/
+          cp -r voice icons _site/
       - name: Sätt versionsnummer och datum
         # Version yyyy.m.v: år, månad och löpnummer för ändringar i main den månaden.
         # Datumet är när den senaste ändringen kom in i main, i svensk tid.
