@@ -103,6 +103,12 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .sm{font-size:22px;stroke-width:5px}
 .zz{font:800 26px 'Baloo 2',sans-serif;fill:#cfc8ff;animation:zz 3s ease-in-out infinite;opacity:0}
 @keyframes zz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(30px,-60px)}}
+.mon .mbody{transform:translateY(0);transition:transform .45s cubic-bezier(.3,1.5,.6,1)}
+.mon.up .mbody{transform:translateY(-52px)}
+.mon.up .mhand{animation:wave .5s ease-in-out .5s 3 alternate;transform-box:fill-box;transform-origin:0 100%}
+@keyframes wave{to{transform:rotate(-25deg)}}
+.mon .meyes{animation:blink 3.2s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 .ff .halo{opacity:.12;transition:opacity .4s}.ff.on .halo{opacity:.9}
 .ff .core{fill:#a59b5a;transition:fill .3s}.ff.on .core{fill:#fff59d}
 /* overlays */
@@ -237,9 +243,9 @@ const T={
   fosGood:'Bra! Nu gräver vi små ben.',
   fosFirst:'Först de stora högarna, med tio ben!',
   fosDone:t=>{const tn=Math.floor(t/10),on=t%10;return `${tn===1?'En hög med tio':sv(tn)+' högar med tio'}${on?`, och ${cnt(on,'ett ben','ben')} till`:''}. Det blir ${sv(t)}!`},
-  caveIntro:'Det är mörkt i grottan. Tryck på eldflugorna så de lyser!',
+  caveIntro:'Det är mörkt i Patriks hemliga monstergrotta. Tryck på eldflugorna så de lyser!',
   shh:'Schh! Dinon sover.',
-  caveDone:n=>`${cnt(n,'En eldfluga lyser','eldflugor lyser')}! Så fint det blev i grottan.`,
+  caveDone:n=>`${cnt(n,'En eldfluga lyser','eldflugor lyser')}! Så fint det blev i monstergrottan.`,
   apStart:a=>`Dinon har ${a===1?'ett äpple':sv(a)+' äpplen'} i korgen.`,
   apPlus:b=>`Tryck på trädet så ramlar ${b===1?'ett äpple':sv(b)+' äpplen'} till ner!`,
   apMinus:b=>`Dinon är hungrig. Mata dinon med ${b===1?'ett äpple':sv(b)+' äpplen'}!`,
@@ -353,6 +359,7 @@ const sfx={
   dig:()=>noise(.25,.4,700),
   bell:k=>{const f=440*Math.pow(2,k/12);tone(f,f*1.001,.6,'sine',.16)},
   snore:()=>tone(90,60,.8,'sawtooth',.05),
+  giggle:()=>[0,.09,.18].forEach((d,i)=>tone(700+i*120,900+i*120,.07,'sine',.12,d)),
   beep:()=>{tone(1200,1200*1.001,.05,'square',.04);tone(1600,1600*1.001,.05,'square',.04,.07)},
 };
 
@@ -394,6 +401,11 @@ const leafP='<path d="M0 -17 Q16 0 0 17 Q-16 0 0 -17Z" fill="#2e8b3e"/><path d="
 const rock='<circle r="19" fill="#6d6875"/><circle cx="-6" cy="-6" r="6" fill="#9a94a3"/><circle cx="7" cy="6" r="3" fill="#4f4a57"/>';
 const bone='<g fill="#fffaf0" stroke="#c9b79c" stroke-width="1.2"><rect x="-13" y="-3.5" width="26" height="7" rx="3.5"/><circle cx="-14" cy="-4" r="4.5"/><circle cx="-14" cy="4" r="4.5"/><circle cx="14" cy="-4" r="4.5"/><circle cx="14" cy="4" r="4.5"/></g>';
 function bundle(){let h='';for(let k=0;k<10;k++){const x=2+k*3.8;h+=`<rect x="${x}" y="4" width="3" height="110" rx="1.5" fill="#fffaf0" stroke="#c9b79c" stroke-width=".6"/><circle cx="${x+1.5}" cy="4" r="2.6" fill="#fffaf0"/><circle cx="${x+1.5}" cy="114" r="2.6" fill="#fffaf0"/>`}return h+'<rect x="-1" y="52" width="43" height="9" rx="3" fill="#e63946"/>'}
+/* Patriks lilla snälla monster: tittar fram bakom en sten i grottan */
+const monster=`<g class="mbody"><path d="M-14 -24 l-6 -14 l12 8Z M14 -24 l6 -14 l-12 8Z" fill="#f6bd60"/><ellipse cx="0" cy="0" rx="28" ry="30" fill="#7fd1b9"/><ellipse cx="0" cy="8" rx="17" ry="15" fill="#b8eadb"/>
+<g class="meyes"><circle cx="-10" cy="-8" r="8" fill="#fff"/><circle cx="10" cy="-8" r="8" fill="#fff"/><circle cx="-9" cy="-7" r="4" fill="#1f3b4d"/><circle cx="11" cy="-7" r="4" fill="#1f3b4d"/><circle cx="-8" cy="-9" r="1.4" fill="#fff"/><circle cx="12" cy="-9" r="1.4" fill="#fff"/></g>
+<path d="M-8 6 Q0 13 8 6" stroke="#1f3b4d" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="-18" cy="3" r="4" fill="#ff8fa3" opacity=".6"/><circle cx="18" cy="3" r="4" fill="#ff8fa3" opacity=".6"/>
+<path class="mhand" d="M24 -2 q12 -10 10 -22" stroke="#7fd1b9" stroke-width="8" fill="none" stroke-linecap="round"/></g>`;
 const ffP='<circle class="halo" r="20" fill="#fff59d"/><circle class="core" r="7"/><ellipse cx="-6" cy="-6" rx="6" ry="3.5" fill="#cfd8ff" opacity=".7"/><ellipse cx="6" cy="-6" rx="6" ry="3.5" fill="#cfd8ff" opacity=".7"/>';
 const brachio=`<path d="M50 -5 Q110 -10 135 30 Q100 12 50 22Z" fill="#6fb7c9"/>
 <rect x="-48" y="12" width="18" height="48" rx="8" fill="#5aa3b5"/><rect x="28" y="12" width="18" height="48" rx="8" fill="#5aa3b5"/>
@@ -412,7 +424,7 @@ const ICON={
   fossils:`<ellipse cx="0" cy="20" rx="36" ry="14" fill="#a0673e"/><g transform="translate(0 -4) rotate(-20) scale(1.2)">${bone}</g>`,
   apple:`<rect x="-6" y="0" width="12" height="30" rx="4" fill="#8a5a35"/><circle cx="0" cy="-10" r="30" fill="#5aa64a"/><circle cx="-12" cy="-14" r="6" fill="#e63946"/><circle cx="10" cy="-20" r="6" fill="#e63946"/><circle cx="8" cy="2" r="6" fill="#e63946"/><path d="M-34 30 h68" stroke="#a0673e" stroke-width="4"/>`,
   share:`<path d="M-38 30 L-28 -2 H28 L38 30Z" fill="#e76f51"/><path d="M-33 14 H33 M-12 -2 L-14 30 M12 -2 L14 30" stroke="#fff" stroke-width="5" opacity=".7"/><g transform="translate(-10 -10) rotate(-30) scale(.75)">${leafP}</g><g transform="translate(8 -14) rotate(25) scale(.75)">${leafP}</g><g transform="translate(0 -4) rotate(80) scale(.75)">${leafP}</g>`,
-  cave:`<path d="M-38 30 Q-36 -32 0 -34 Q36 -32 38 30Z" fill="#3a3357"/><path d="M-20 30 Q-18 -8 0 -10 Q18 -8 20 30Z" fill="#14122a"/><circle cx="-6" cy="4" r="4" fill="#fff59d"/><circle cx="8" cy="14" r="3" fill="#fff59d"/>`,
+  cave:`<path d="M-38 30 Q-36 -32 0 -34 Q36 -32 38 30Z" fill="#3a3357"/><path d="M-20 30 Q-18 -8 0 -10 Q18 -8 20 30Z" fill="#14122a"/><circle cx="-6" cy="12" r="4.5" fill="#fff"/><circle cx="6" cy="12" r="4.5" fill="#fff"/><circle cx="-5" cy="13" r="2.2" fill="#14122a"/><circle cx="7" cy="13" r="2.2" fill="#14122a"/><circle cx="-14" cy="-2" r="2.5" fill="#fff59d"/>`,
 };
 const iconSvg=(id,vb='-46 -46 92 92')=>`<svg viewBox="${vb}" aria-hidden="true">${ICON[id]}</svg>`;
 const leafIcon=`<svg viewBox="-20 -20 40 40" aria-hidden="true">${leafP}</svg>`;
@@ -477,7 +489,7 @@ const PLACES=[
   {id:'apple',name:'Äppelträdet',x:95,y:238},
   {id:'share',name:'Picknicken',x:300,y:185},
   {id:'fossils',name:'Fossilberget',x:95,y:132},
-  {id:'cave',name:'Grottan',x:300,y:79},
+  {id:'cave',name:'Patriks hemliga monstergrotta',x:300,y:79},
 ];
 const R={nest:{L:[1,5],S:[3,10]},forest:{L:[1,6],S:[5,15]},volcano:{L:[1,6],S:[4,12]},lake:{L:[3,10],S:[8,20]},apple:{L:[2,5],S:[2,10]},share:{L:[1,3],S:[2,4]},fossils:{L:[10,20],S:[10,50]},cave:{L:[3,8],S:[5,12]}};
 const pick=id=>rand(...R[id][S.mode]);
@@ -759,17 +771,26 @@ scenes.cave={start(){
    +`<path d="M100 48 l12 40 l10 -36 M170 22 l8 50 l10 -48 M240 26 l10 34 l8 -30 M300 60 l6 30 l10 -26" fill="#3a3357"/>`
    +`<g data-t="sleepy" transform="translate(196 420)"><g class="in"><ellipse cx="0" cy="44" rx="90" ry="12" fill="#14122a"/>${dino({s:1.15,c:'#9b8fd9',a:'#f6bd60',sleep:true})}</g></g>`
    +`<text class="zz" x="240" y="360">z</text><text class="zz" x="250" y="345" style="animation-delay:1s">Z</text><text class="zz" x="262" y="330" style="animation-delay:2s">z</text>`
+   +`<defs><clipPath id="monclip"><rect x="-70" y="-140" width="140" height="170"/></clipPath></defs>`
+   +[[48,452],[352,452]].map(([x,y],j)=>`<g data-t="mon" data-i="${j}" transform="translate(${x} ${y})"><g clip-path="url(#monclip)"><g class="mon"><g transform="translate(0 30)${j?' scale(-1 1)':''}">${monster}</g></g></g><path d="M-52 34 Q-50 -6 -20 -12 Q4 -22 26 -8 Q52 0 54 34Z" fill="#2a2544"/><path d="M-30 -6 Q-10 -14 8 -10" stroke="#4a4370" stroke-width="5" fill="none" stroke-linecap="round"/></g>`).join('')
    +`<g id="ffs">${this.f.map((p,i)=>`<g data-t="ff" data-i="${i}" transform="translate(${p.x} ${p.y})"><g class="in ff"><circle r="28" fill="#fff" opacity=".001"/>${ffP}</g></g>`).join('')}</g>`;
   this.els=[...svg.querySelectorAll('[data-t=ff]')];
   showTarget(ffIcon,N,0);
   again=()=>say(T.caveIntro);again();
+  this.peek(rand(2500,4500));
   const g=gen;const loop=now=>{if(g!==gen)return;const t=now/1000;this.f.forEach((p,i)=>this.els[i].setAttribute('transform',`translate(${(p.x+12*Math.sin(t*.7+i)).toFixed(1)} ${(p.y+10*Math.cos(t*.9+i*2)).toFixed(1)})`));requestAnimationFrame(loop)};requestAnimationFrame(loop);
 },tap(t,i,el){
   if(t==='sleepy'){sfx.snore();pop(el);say(T.shh);return}
+  if(t==='mon'){const m=el.querySelector('.mon');if(m.classList.contains('up')){sfx.giggle();m.classList.remove('up')}return}
   if(t!=='ff')return;const g=el.querySelector('.ff');if(g.classList.contains('on'))return;
   g.classList.add('on');pop(el);sfx.bell(this.c*2);const c=++this.c;showTarget(ffIcon,this.N,c);
   if(c<this.N){say(sv(c));return}
   busy=true;say(sv(c),()=>celebrate(T.caveDone(this.N),'cave'));
+},peek(ms){
+  // Monstret tittar fram bakom en av stenarna en stund, gömmer sig och kommer tillbaka senare.
+  later(ms,()=>{const ms2=[...svg.querySelectorAll('.mon')];if(!ms2.length)return;
+    const m=ms2[rand(0,ms2.length-1)];m.classList.add('up');
+    later(2600,()=>{m.classList.remove('up');this.peek(rand(4000,8000))})});
 }};
 
 /* ---------- navigering ---------- */
