@@ -756,7 +756,7 @@ scenes.cave={start(){
 /* ---------- navigering ---------- */
 function go(id){
   gen++;busy=false;hush();robo.classList.remove('party');fx.innerHTML='';fx.hidden=true;cur=id;again=null;
-  svg.innerHTML='';panel.innerHTML='';$('#home').hidden=id==='map';$('#adultbtn').hidden=id!=='map';updBook();
+  svg.innerHTML='';panel.innerHTML='';$('#home').hidden=id==='map';$('#book').hidden=$('#adultbtn').hidden=id!=='map';updBook();
   scenes[id].start();
   preload(scenePhrases(id));
 }
