@@ -6,7 +6,8 @@ Ett räknespel för barn runt 4–5 år. Hela spelet ligger i `index.html` (HTML
 
 - Pusha aldrig direkt till `main`. Gör varje ändring på en egen branch och öppna en pull request.
 - När en PR mergas till `main` publicerar `.github/workflows/deploy.yml` sidan automatiskt på GitHub Pages: https://ggravlingen.github.io/dinodalen/
-- Bara `index.html` och mappen `voice/` publiceras.
+- Bara `index.html`, `manifest.webmanifest`, `sw.js` och mapparna `voice/` och `icons/` publiceras.
+- Spelet går att installera på hemskärmen och fungerar offline. `sw.js` sparar sidan, ikonerna och alla röstfiler i `voice/manifest.json` i webbläsaren. Sidan och `voice/manifest.json` hämtas från nätet först, allt annat från cachen. Nya röstfiler (nya namn) hämtas automatiskt, men spelar du in en fil igen under samma namn, eller byter ikoner, höj `CACHE`-numret i `sw.js`.
 - Versionsnumret har formatet `yyyy.m.v`: år, månad och löpnummer för ändringar i `main` den månaden. Deploy-flödet räknar fram det och byter ut `__VERSION__` och `__UPDATED__` i `index.html`. Det visas i vuxenmenyn. Ändra inte de platshållarna för hand.
 
 ## Om koden

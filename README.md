@@ -17,6 +17,8 @@ allt på svenska och visar poängen, så barnen behöver inte kunna läsa.
 | Fossilberget | Gräver fram tiohögar och enstaka ben, upp till 50 |
 | Grottan | Tänder åtta eldflugor |
 
+**Installera:** Öppna sidan i mobilen och välj *Lägg till på hemskärmen* (Safari: dela-knappen; Chrome: menyn). Då startar spelet i helskärm som en app, och när det har laddats en gång fungerar det utan internet, med Bippos röst och allt.
+
 **För vuxna:** På startskärmen finns "Inställningar för vuxna". I spelet: håll inne
 knappen "Vuxna" på kartan i tre sekunder. Där väljer man **Lillen** (mest tal 1–10)
 eller **Stora** (tal upp till 50).
@@ -25,13 +27,14 @@ eller **Stora** (tal upp till 50).
 
 - `index.html` – hela spelet (HTML, CSS, JavaScript och SVG-grafik i en fil)
 - `voice/` – Bippos inspelade repliker (MP3) och `manifest.json` (text → fil)
+- `manifest.webmanifest`, `sw.js`, `icons/` – gör att spelet går att installera och fungerar offline
 - `tools/` – skript för att spela in replikerna igen
 
 ## Publicering
 
 Gör varje ändring på en egen branch och öppna en pull request. När den mergas till
 `main` bygger GitHub Actions (`.github/workflows/deploy.yml`) sidan och publicerar den
-på GitHub Pages. Bara `index.html` och `voice/` publiceras. Versionsnumret
+på GitHub Pages. Bara spelet, röstfilerna och filerna för installation publiceras. Versionsnumret
 (`yyyy.m.v`) räknas fram automatiskt och visas i vuxenmenyn.
 
 ## Spela in rösten igen
