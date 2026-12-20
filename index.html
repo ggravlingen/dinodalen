@@ -57,6 +57,12 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 #robo.flash .scr{animation:scr .3s steps(1) 6}
 @keyframes scr{50%{fill:#ffb703}}
 #panel:has(#adultbtn:not([hidden])) #pc{padding-right:70px}
+.eq{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.eq svg{width:34px;height:42px}
+.eqp{display:flex;flex-direction:column;align-items:center;gap:2px}
+.eqp>b,.eq .op{font-weight:800;font-size:44px;line-height:1}
+.eq .op{color:#e76f51}
+.eqp .dots{gap:2px}.eqp .ones,.eqp .ten{padding:2px 3px;gap:2px}.eqp .d{width:9px;height:9px}
 .roboscore{font:800 26px 'Baloo 2',sans-serif;fill:#9ef0ff;text-anchor:middle}
 [hidden]{display:none!important}
 #panel{position:relative;background:var(--pan);min-height:150px;padding:10px 8px calc(env(safe-area-inset-bottom) + 10px) 6px;display:flex;align-items:center;gap:6px;border-top:5px solid #2d6a4f}
@@ -229,6 +235,13 @@ const T={
   caveIntro:'Det är mörkt i grottan. Tryck på eldflugorna så de lyser!',
   shh:'Schh! Dinon sover.',
   caveDone:'Åtta eldflugor lyser! Så fint det blev i grottan.',
+  apStart:a=>`Dinon har ${a===1?'ett äpple':sv(a)+' äpplen'} i korgen.`,
+  apPlus:b=>`Tryck på trädet så ramlar ${b===1?'ett äpple':sv(b)+' äpplen'} till ner!`,
+  apMinus:b=>`Dinon är hungrig. Mata dinon med ${b===1?'ett äpple':sv(b)+' äpplen'}!`,
+  apAskPlus:'Hur många äpplen är det i korgen nu?',
+  apAskMinus:'Hur många äpplen är kvar i korgen?',
+  apPlusRight:(a,b)=>`Ja! ${sv(a)} plus ${sv(b)} blir ${sv(a+b)}!`,
+  apMinusRight:(a,b)=>`Ja! ${sv(a)} minus ${sv(b)} blir ${sv(a-b)}!`,
   hi:'Hej! Jag är Bippo.',
   book:'Din dinobok! Här är dina klistermärken.',
   bookEmpty:'Din dinobok är tom. Spela för att få klistermärken!',
@@ -350,6 +363,7 @@ const ICON={
   volcano:`<polygon points="-36,28 -12,-16 12,-16 36,28" fill="#8d5a3b"/><ellipse cx="0" cy="-16" rx="12" ry="4" fill="#ff6b35"/><path d="M-4 -16 q-2 12 2 18 q4 -8 2 -18z" fill="#ff6b35"/><circle cx="-10" cy="-28" r="5" fill="#6d6875"/><circle cx="12" cy="-34" r="4" fill="#6d6875"/>`,
   lake:`<ellipse cx="0" cy="12" rx="38" ry="18" fill="#4ea8de"/><g transform="translate(0 0) scale(.75)">${baby('#7bc96f')}</g>`,
   fossils:`<ellipse cx="0" cy="20" rx="36" ry="14" fill="#a0673e"/><g transform="translate(0 -4) rotate(-20) scale(1.2)">${bone}</g>`,
+  apple:`<rect x="-6" y="0" width="12" height="30" rx="4" fill="#8a5a35"/><circle cx="0" cy="-10" r="30" fill="#5aa64a"/><circle cx="-12" cy="-14" r="6" fill="#e63946"/><circle cx="10" cy="-20" r="6" fill="#e63946"/><circle cx="8" cy="2" r="6" fill="#e63946"/><path d="M-34 30 h68" stroke="#a0673e" stroke-width="4"/>`,
   cave:`<path d="M-38 30 Q-36 -32 0 -34 Q36 -32 38 30Z" fill="#3a3357"/><path d="M-20 30 Q-18 -8 0 -10 Q18 -8 20 30Z" fill="#14122a"/><circle cx="-6" cy="4" r="4" fill="#fff59d"/><circle cx="8" cy="14" r="3" fill="#fff59d"/>`,
 };
 const iconSvg=(id,vb='-46 -46 92 92')=>`<svg viewBox="${vb}" aria-hidden="true">${ICON[id]}</svg>`;
@@ -406,20 +420,24 @@ function celebrate(msg,id){
 
 /* ---------- platser ---------- */
 const PLACES=[
-  {id:'nest',name:'Boet',x:95,y:428},
-  {id:'forest',name:'Ormbunksskogen',x:300,y:398},
-  {id:'volcano',name:'Vulkanen',x:100,y:292},
-  {id:'lake',name:'Sjön',x:300,y:258},
-  {id:'fossils',name:'Fossilberget',x:100,y:152},
-  {id:'cave',name:'Grottan',x:296,y:112},
+  {id:'nest',name:'Boet',x:95,y:445},
+  {id:'forest',name:'Ormbunksskogen',x:300,y:392},
+  {id:'volcano',name:'Vulkanen',x:95,y:338},
+  {id:'lake',name:'Sjön',x:300,y:284},
+  {id:'apple',name:'Äppelträdet',x:95,y:230},
+  {id:'fossils',name:'Fossilberget',x:300,y:176},
+  {id:'cave',name:'Grottan',x:95,y:122},
 ];
-const R={nest:{L:[1,5],S:[3,10]},forest:{L:[1,6],S:[5,15]},volcano:{L:[1,6],S:[4,12]},lake:{L:[3,10],S:[8,20]},fossils:{L:[10,20],S:[10,50]}};
+const R={nest:{L:[1,5],S:[3,10]},forest:{L:[1,6],S:[5,15]},volcano:{L:[1,6],S:[4,12]},lake:{L:[3,10],S:[8,20]},apple:{L:[2,5],S:[2,10]},fossils:{L:[10,20],S:[10,50]}};
 const pick=id=>rand(...R[id][S.mode]);
 const range=id=>{const a=[];for(let n=Math.min(R[id].L[0],R[id].S[0]);n<=Math.max(R[id].L[1],R[id].S[1]);n++)a.push(n);return a};
 const NUMS=Array.from({length:50},(_,i)=>sv(i+1));
 const STAT=Object.values(T).filter(v=>typeof v==='string');
 const DYN={nest:[T.nestRight],forest:[T.forestIntro,T.forestDone],volcano:[T.volcanoRight],lake:[T.lakeIntro,T.lakeDone],fossils:[T.fosIntro,T.fosOnes,T.fosDone]};
-const scenePhrases=id=>id==='map'?[...NUMS,...STAT,...PLACES.map(p=>p.name+'!')]:(DYN[id]||[]).flatMap(f=>range(id).map(f));
+const apPairs=()=>{const m=R.apple.S[1],a=[];for(let x=1;x<=m;x++)for(let y=1;x+y<=m;y++)a.push([x,y]);return a};
+DYN.apple=[];
+const applePhrases=()=>{const o=[];for(let n=1;n<=R.apple.S[1];n++)o.push(T.apStart(n),T.apPlus(n),T.apMinus(n));apPairs().forEach(([x,y])=>o.push(T.apPlusRight(x,y),T.apMinusRight(x+y,y)));return o};
+const scenePhrases=id=>id==='apple'?applePhrases():id==='map'?[...NUMS,...STAT,...PLACES.map(p=>p.name+'!')]:(DYN[id]||[]).flatMap(f=>range(id).map(f));
 window.allPhrases=()=>[...new Set([...scenePhrases('map'),...Object.keys(DYN).flatMap(scenePhrases)])];
 const scenes={};
 
@@ -573,6 +591,62 @@ scenes.fossils={start(){
   }
 },finish(){
   celebrate(T.fosDone(this.T),'fossils');
+}};
+
+const appleP='<circle r="13" fill="#e63946"/><circle cx="-4" cy="-4" r="4" fill="#fff" opacity=".45"/><path d="M0 -12 q2 -7 6 -9" stroke="#6b4226" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="7" cy="-15" rx="5" ry="2.6" fill="#5aa64a"/>';
+const appleIcon=`<svg viewBox="-16 -24 32 40" aria-hidden="true">${appleP}</svg>`;
+scenes.apple={start(){
+  const m=R.apple[S.mode][1];
+  this.plus=Math.random()<.5;
+  if(this.plus){this.a=rand(1,m-1);this.b=rand(1,m-this.a)}else{this.a=rand(2,m);this.b=rand(1,this.a-1)}
+  this.k=0;this.slots=[];this.cnt=this.a;
+  const slot=i=>[226+(i%5)*32,i<5?392:366];
+  const tree=[[62,140],[100,112],[140,128],[80,182],[122,170],[160,190],[52,214],[104,226],[146,232],[172,150]];
+  this.slot=slot;this.tree=tree;
+  svg.innerHTML=bg('#cdeefc','#7cc46a',300)+sun(340,60)+cloud(230,80,.6)
+   +`<path d="M-400 300 Q60 268 200 296 Q320 276 800 300Z" fill="#6cb35a"/>`
+   +`<g data-t="tree"><g class="in${this.plus?' hint':''}"><rect x="97" y="200" width="30" height="190" rx="10" fill="#8a5a35"/><circle cx="112" cy="175" r="88" fill="#4f9a4a"/><circle cx="64" cy="200" r="48" fill="#58a552"/><circle cx="160" cy="205" r="48" fill="#58a552"/>`
+   +(this.plus?tree.slice(0,this.b+3).map(p=>`<g transform="translate(${p[0]} ${p[1]})">${appleP}</g>`).join(''):'')
+   +`</g></g>`
+   +dino({x:300,y:262,s:.9,c:'#f6bd60',a:'#e76f51',flip:true})
+   +`<path d="M200 380 L380 380 L366 462 Q290 476 214 462Z" fill="#c08552"/><g id="apples"></g><path d="M196 402 H384 L372 462 Q290 478 208 462Z" fill="#a06a3c" pointer-events="none"/><path d="M212 424 H368 M216 446 H364" stroke="#8a5a35" stroke-width="4" pointer-events="none"/>`;
+  const box=$('#apples');
+  box.innerHTML=Array.from({length:this.a},(_,i)=>{const p=slot(i);return `<g data-t="apple" data-i="${i}" transform="translate(${p[0]} ${p[1]})"><g class="in${this.plus?'':' hint'}"><circle r="18" fill="#fff" opacity=".001"/>${appleP}</g><text class="lbl sm" y="-18"></text></g>`}).join('');
+  this.eqShow();
+  const op=this.plus?T.apPlus(this.b):T.apMinus(this.b);
+  again=()=>say(T.apStart(this.a),()=>say(op));again();
+},eq(){
+  const sym=this.plus?'+':'−',c=this.plus?this.a+this.b:this.a-this.b;
+  const part=(n,on)=>`<span class="eqp"><b>${n}</b>${dots(n,on)}</span>`;
+  return `<div class="eq">${appleIcon}${part(this.a,this.a)}<b class="op">${sym}</b>${part(this.b,this.k)}<b class="op">=</b><span class="eqp"><b>?</b></span></div>`;
+},eqShow(){panel.innerHTML=this.eq()},
+tap(t,i,el){
+  if(this.k>=this.b)return;
+  if(this.plus&&t==='tree'){
+    const k=++this.k,src=this.tree[k-1],idx=this.a+k-1,to=this.slot(idx);
+    sfx.pop();const tr=el.querySelector('.in');tr.classList.remove('popi');tr.getBoundingClientRect();tr.classList.add('popi');
+    const fruit=svg.querySelectorAll('[data-t=tree] .in > g')[k-1];if(fruit)fruit.remove();
+    $('#apples').insertAdjacentHTML('beforeend',`<g data-t="apple" data-i="${idx}" transform="translate(${src[0]} ${src[1]})"><g class="in"><circle r="18" fill="#fff" opacity=".001"/>${appleP}</g><text class="lbl sm" y="-18"></text></g>`);
+    tween($('#apples').lastElementChild,[src[0],src[1],1],[to[0],to[1],1],600,-20,()=>sfx.boop());
+    this.eqShow();
+    if(k<this.b){say(sv(k));return}
+    busy=true;tr.classList.remove('hint');say(sv(k),()=>later(400,()=>this.ask()));return;
+  }
+  if(!this.plus&&t==='apple'&&!el.dataset.done){
+    el.dataset.done=1;el.removeAttribute('data-t');const k=++this.k;
+    const m=el.getAttribute('transform').match(/translate\(([-\d.]+) ([-\d.]+)\)/);
+    tween(el,[+m[1],+m[2],1],[255,248,.4],550,50,()=>{el.remove();sfx.chomp()});
+    this.eqShow();
+    if(k<this.b){say(sv(k));return}
+    busy=true;svg.querySelectorAll('[data-t=apple] .in').forEach(g=>g.classList.remove('hint'));
+    say(sv(k),()=>later(500,()=>this.ask()));
+  }
+},ask(){
+  busy=false;const c=this.plus?this.a+this.b:this.a-this.b;
+  const els=()=>[...svg.querySelectorAll('[data-t=apple]')].sort((x,y)=>x.dataset.i-y.dataset.i);
+  const show=()=>{choices(c,1,()=>celebrate(this.plus?T.apPlusRight(this.a,this.b):T.apMinusRight(this.a,this.b),'apple'),()=>countTogether(els(),()=>{busy=false;show()}));panel.insertAdjacentHTML('afterbegin',this.eq())};
+  again=()=>say(this.plus?T.apAskPlus:T.apAskMinus);
+  say(this.plus?T.apAskPlus:T.apAskMinus);show();
 }};
 
 scenes.cave={start(){
