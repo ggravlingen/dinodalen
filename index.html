@@ -209,6 +209,8 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 const once=f=>{let d=0;return()=>{if(!d){d=1;f()}}};
 
 /* ---------- repliker (alla saker Bippo säger) ---------- */
+/* Zachesaurus rex stavas fonetiskt i det som sägs, så att Alma uttalar det rätt. Skylten visar rätt stavning. */
+const ZACHE='Zackesaurus rex';
 const T={
   together:'Hmm, inte riktigt. Vi räknar tillsammans!',
   sticker:'Du fick ett klistermärke! Bipp bopp!',
@@ -216,9 +218,9 @@ const T={
   nestIntro:'Titta, ägg! Tryck på äggen så kläcks de. Vi räknar!',
   nestAsk:'Hur många dinobebisar blev det?',
   nestRight:n=>`Ja! ${cnt(n,'En dinobebis','dinobebisar')}!`,
-  forestIntro:n=>`Långhalsen är hungrig! Ge den ${cnt(n,'ett blad','blad')}.`,
-  forestDone:n=>`Mums! ${cnt(n,'Ett blad','blad')}. Nu är långhalsen mätt!`,
-  volcanoTap:'Tryck på vulkanen!',
+  forestIntro:n=>`${ZACHE} är hungrig! Ge honom ${cnt(n,'ett blad','blad')}.`,
+  forestDone:n=>`Mums! ${cnt(n,'Ett blad','blad')}. Nu är ${ZACHE} mätt!`,
+  volcanoTap:'Tryck på Melvins vulkan!',
   volcanoAsk:'Hur många stenar kom ut? Räkna dem!',
   boom:'Bom bom bom!',
   volcanoRight:n=>`Ja! ${cnt(n,'En sten','stenar')}!`,
@@ -422,6 +424,8 @@ function tween(el,from,to,ms,arc,done){
     if(p<1)requestAnimationFrame(step);else if(done)done()};
   requestAnimationFrame(step);
 }
+/* liten träskylt med namn (går inte att trycka på) */
+const sign=(x,y,txt)=>{const w=txt.length*8.6+22;return `<g transform="translate(${x} ${y})" pointer-events="none"><rect x="-4" y="0" width="8" height="34" fill="#6b4226"/><rect x="${-w/2}" y="-26" width="${w}" height="30" rx="6" fill="#c8935a" stroke="#6b4226" stroke-width="3"/><text y="-5" text-anchor="middle" style="font:800 16px 'Baloo 2',sans-serif;fill:#4a2c17">${txt}</text></g>`};
 function grid(cols,rows,x0,dx,y0,dy){const a=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)a.push([x0+c*dx+rand(-6,6),y0+r*dy+rand(-6,6)]);return shuffle(a)}
 
 /* ---------- belöning ---------- */
@@ -441,7 +445,7 @@ function celebrate(msg,id){
 const PLACES=[
   {id:'nest',name:'Boet',x:95,y:445},
   {id:'forest',name:'Ormbunksskogen',x:300,y:392},
-  {id:'volcano',name:'Vulkanen',x:95,y:338},
+  {id:'volcano',name:'Melvins vulkan',x:95,y:338},
   {id:'lake',name:'Sjön',x:300,y:284},
   {id:'apple',name:'Äppelträdet',x:95,y:230},
   {id:'fossils',name:'Fossilberget',x:300,y:176},
@@ -503,7 +507,7 @@ scenes.forest={start(){
   svg.innerHTML=bg('#cfeedd','#6cb35a',250)+cloud(80,60,.8)+cloud(250,90,.6)
    +fern(40,262,1.1,'#4f9a4a')+fern(150,256,.9,'#58a552')+fern(380,262,1.2,'#4f9a4a')
    +`<g transform="translate(312 408)"><g class="body">${brachio}</g></g>`
-   +`<ellipse cx="110" cy="480" rx="140" ry="30" fill="#5aa64a"/>`
+   +`<ellipse cx="110" cy="480" rx="140" ry="30" fill="#5aa64a"/>`+sign(300,470,'Zachesaurus rex')
    +cells.map((p,i)=>`<g data-t="leaf" data-i="${i}" transform="translate(${p[0]} ${p[1]})"><g class="in hint"><circle r="23" fill="#fff" opacity=".001"/><g transform="rotate(${rand(-50,50)}) scale(1.2)">${leafP}</g></g></g>`).join('');
   showTarget(leafIcon,n,0);
   again=()=>say(T.forestIntro(n));again();
@@ -524,7 +528,7 @@ scenes.volcano={start(){
   svg.innerHTML=bg('#ffcf9e','#7a5c45',300)+cloud(320,50,.7)
    +`<path d="M-400 300 L-100 170 L60 300Z M300 300 L420 190 L800 300Z" fill="#c98e6b"/>`
    +`<g data-t="volcano" transform="translate(200 220)"><g class="in hint"><polygon points="-95,82 -35,-78 35,-78 95,82" fill="#8d5a3b"/><polygon points="-35,-78 35,-78 20,-50 -20,-50" fill="#6e4329"/><ellipse cx="0" cy="-78" rx="35" ry="9" fill="#ff6b35"/><path d="M-12 -78 q-6 40 4 64 q10 -30 6 -64z M14 -78 q4 24 -2 40 q-6 -20 -4 -40z" fill="#ff8c42"/></g></g>`
-   +`<ellipse cx="80" cy="470" rx="40" ry="8" fill="#5e4535"/><ellipse cx="330" cy="330" rx="30" ry="6" fill="#5e4535"/><g id="rocks"></g>`;
+   +`<ellipse cx="80" cy="470" rx="40" ry="8" fill="#5e4535"/><ellipse cx="330" cy="330" rx="30" ry="6" fill="#5e4535"/>`+sign(320,282,'Melvins vulkan')+`<g id="rocks"></g>`;
   panel.innerHTML=`<div class="tgt">${rockIcon}<b class="num">?</b></div>`;
   again=()=>this.erupted?say(T.volcanoAsk):say(T.volcanoTap);again();
 },tap(t,i,el){

@@ -20,3 +20,7 @@ Ett räknespel för barn runt 4–5 år. Hela spelet ligger i `index.html` (HTML
 - Svårighetsgraden styrs av `R` (talområden per plats för `L` = Lillen och `S` = Stora). För Äppelträdet (`apple`) är det andra talet den största summan i plus och minus, och replikerna för alla par tas fram av `applePhrases()`.
 - Ingen lek får ha "game over". Fel svar leder till att Bippo räknar tillsammans med barnet.
 - Testa på en smal mobilskärm (360 px bred): Bippo och tre svarsknappar ska få plats på en rad.
+
+## Namn
+- Långhalsen i Ormbunksskogen heter Zachesaurus rex (han). I repliker stavas han fonetiskt via `ZACHE` i `index.html` så att Alma uttalar rätt; skylten visar rätt stavning.
+- Vulkanen heter Melvins vulkan.
