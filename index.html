@@ -48,6 +48,10 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 @keyframes mouth{from{transform:scaleY(.25)}to{transform:scaleY(1.3)}}
 #robo.talk .ant{animation:blink .3s steps(1) infinite}
 @keyframes blink{50%{fill:#fff59d}}
+#robo.party svg{animation:dance .5s ease-in-out infinite alternate;transform-origin:50% 100%}
+#robo.party .arm{animation:wave .35s ease-in-out infinite alternate}
+#robo.party .arm.l{animation-name:wavel}
+@keyframes wavel{to{transform:rotate(120deg)}}
 #robo.wave .arm.r{animation:wave .3s ease-in-out 4 alternate}
 @keyframes wave{to{transform:rotate(-120deg)}}
 #robo.flash .scr{animation:scr .3s steps(1) 6}
@@ -99,8 +103,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 #fx{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(255,255,255,.35);overflow:hidden}
 .cf{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall 2.8s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-.dance{width:min(62vw,280px);animation:dance .6s ease-in-out infinite alternate}
-@keyframes dance{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(8deg) translateY(-18px)}}
+@keyframes dance{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(8deg) translateY(-12px)}}
 .fxb{display:flex;gap:22px}
 .big{width:92px;height:92px;border-radius:50%;border:0;background:var(--btn);box-shadow:0 7px 0 var(--btnsh);display:grid;place-items:center;color:#3b2a10}
 .big svg{width:50px;height:50px}
@@ -124,8 +127,6 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 #go{width:120px;height:120px;border-radius:50%;border:0;background:#ffd166;box-shadow:0 8px 0 #c98f2a;display:grid;place-items:center;animation:pulse 1.4s ease-in-out infinite}
 #go svg{width:60px;height:60px;margin-left:8px}
 #startadult{margin-top:14px;min-height:48px;padding:8px 20px;border-radius:24px;border:2px solid #ffd166;background:transparent;color:#fff;font-weight:700;font-size:17px}
-.danceb{display:flex;align-items:flex-end;gap:4px}
-.robodance{width:min(28vw,120px);animation:dance .5s ease-in-out infinite alternate-reverse}
 @media (max-width:380px){#robo{width:70px;height:100px}.choices{gap:7px}.ch{width:76px}.ch b{font-size:48px}.ch .dots{max-width:68px}.num{font-size:56px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -397,8 +398,8 @@ function celebrate(msg,id){
   fx.hidden=false;
   robo.classList.remove('flash');robo.getBoundingClientRect();robo.classList.add('flash');
   const sc=robo.querySelector('.roboscore');if(sc){sc.textContent='+1';later(1800,updBook)}
-  fx.innerHTML=confetti()+`<div class="danceb"><svg class="dance" viewBox="-100 -60 200 120" aria-hidden="true">${dino({c:'#5cb85c'})}<g transform="translate(-62 -30) scale(.9)">${ICON[id]}</g></svg><svg class="robodance" viewBox="-50 -72 100 144" aria-hidden="true">${robot().replace('>0</text>','>+1</text>')}</svg></div>
-<div class="fxb"><button class="big" id="re" aria-label="Spela igen"><svg viewBox="0 0 32 32"><path d="M26 16a10 10 0 1 1-3-7.1M26 4v6h-6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="big" id="tomap" aria-label="Till kartan"><svg viewBox="0 0 32 32"><path d="M4 15 16 4l12 11M8 13v14h6v-8h4v8h6V13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
+  robo.classList.add('party');
+  fx.innerHTML=confetti()+`<div class="fxb"><button class="big" id="re" aria-label="Spela igen"><svg viewBox="0 0 32 32"><path d="M26 16a10 10 0 1 1-3-7.1M26 4v6h-6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="big" id="tomap" aria-label="Till kartan"><svg viewBox="0 0 32 32"><path d="M4 15 16 4l12 11M8 13v14h6v-8h4v8h6V13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
   $('#re').onclick=()=>{audio();go(id)};$('#tomap').onclick=()=>{audio();go('map')};
   say(msg,()=>say(T.sticker));
 }
@@ -597,7 +598,7 @@ scenes.cave={start(){
 
 /* ---------- navigering ---------- */
 function go(id){
-  gen++;busy=false;hush();fx.innerHTML='';fx.hidden=true;cur=id;again=null;
+  gen++;busy=false;hush();robo.classList.remove('party');fx.innerHTML='';fx.hidden=true;cur=id;again=null;
   svg.innerHTML='';panel.innerHTML='';$('#home').hidden=id==='map';$('#adultbtn').hidden=id!=='map';updBook();
   scenes[id].start();
   preload(scenePhrases(id));
