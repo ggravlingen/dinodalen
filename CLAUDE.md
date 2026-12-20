@@ -17,7 +17,8 @@ Ett räknespel för barn runt 4–5 år. Hela spelet ligger i `index.html` (HTML
 - Rösten Alma har licensen CC BY 4.0 och krediteras i README och i vuxenmenyn. Behåll erkännandet.
 - Robotklangen läggs på i webbläsaren med WebAudio (`robotIn()`), inte i ljudfilerna.
 - Inställningar (svårighetsgrad, ljud, om spelet startats förut och senast klarade plats) sparas i `localStorage` under nyckeln `dinodalen.v1`. Behåll nyckeln och formatet, eller konvertera gammal data. Klistermärken finns inte längre; gammal `stickers`-data ignoreras.
-- Svårighetsgraden styrs av `R` (talområden per plats för `L` = Lillen och `S` = Stora). För Äppelträdet (`apple`) är det andra talet den största summan i plus och minus, och replikerna för alla par tas fram av `applePhrases()`. För Picknicken (`share`) är talen antal blad per dino; Lillen har alltid 2 dinosaurier och Stora 2–3, och replikerna tas fram av `sharePhrases()`.
+- Svårighetsgraden styrs av `R` (talområden per plats för `L` = Lillen och `S` = Stora). För Äppelträdet (`apple`) är det andra talet den största summan i plus och minus, och replikerna för alla par tas fram av `applePhrases()`. För Picknicken (`share`) är talen antal blad per dino; Lillen har alltid 2 dinosaurier och Stora 2–3, och replikerna tas fram av `sharePhrases()`. För Byggplatsen (`build`) är `R.build` i stället `{c:[min,max],r:[min,max]}`: klossar per rad och antal rader (antal = c × r); Lillen har mönstret AB, Stora AB/AAB/ABB/ABC, och replikerna tas fram av `buildPhrases()`.
+- Kartan är högre än skärmen och går att scrolla (`#stage.scroll`). Där väljs platser med `click`, så att ett drag inte öppnar en plats; i övriga scener används `pointerdown`.
 - Ingen lek får ha "game over". Fel svar leder till att Bippo räknar tillsammans med barnet.
 - Testa på en smal mobilskärm (360 px bred): Bippo och tre svarsknappar ska få plats på en rad.
 
