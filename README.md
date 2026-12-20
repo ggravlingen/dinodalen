@@ -27,6 +27,13 @@ eller **Stora** (tal upp till 50).
 - `voice/` – Bippos inspelade repliker (MP3) och `manifest.json` (text → fil)
 - `tools/` – skript för att spela in replikerna igen
 
+## Publicering
+
+Gör varje ändring på en egen branch och öppna en pull request. När den mergas till
+`main` bygger GitHub Actions (`.github/workflows/deploy.yml`) sidan och publicerar den
+på GitHub Pages. Bara `index.html` och `voice/` publiceras. Versionsnumret
+(`yyyy.m.v`) räknas fram automatiskt och visas i vuxenmenyn.
+
 ## Spela in rösten igen
 
 Alla repliker finns i objektet `T` i `index.html`. Ändrar du en mening, gör så här:
