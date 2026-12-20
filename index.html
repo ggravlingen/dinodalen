@@ -109,8 +109,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 @keyframes zbreath{50%{transform:scaleY(1.015)}}
 .zhop{animation:zhop .5s ease-out}
 @keyframes zhop{40%{transform:translateY(-22px)}70%{transform:translateY(2px)}}
-.zdance{animation:zdance .32s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
-@keyframes zdance{from{transform:rotate(-3deg) translateY(0)}to{transform:rotate(3deg) translateY(-8px)}}
+.zdance{animation:zdance .6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes zdance{0%,100%{transform:translateY(0) scaleY(1)}15%{transform:translateY(0) scaleY(.92)}50%{transform:translateY(-26px) scaleY(1.04) rotate(-2deg)}82%{transform:translateY(0) scaleY(.94)}}
 .burp{animation:burp 1.4s ease-out forwards}
 @keyframes burp{0%{opacity:0;transform:translateY(0) scale(.4)}20%{opacity:.9}100%{opacity:0;transform:translateY(-60px) scale(1.2)}}
 @keyframes chew{50%{transform:scaleY(.85)}}
@@ -595,7 +595,7 @@ scenes.forest={start(){
   svg.innerHTML=bg('#cfeedd','#6cb35a',250)+cloud(80,60,.8)+cloud(250,90,.6)
    +fern(40,262,1.1,'#4f9a4a')+fern(150,256,.9,'#58a552')+fern(380,262,1.2,'#4f9a4a')
    +`<g data-t="zache" transform="translate(268 408)"><g class="zfx"><g class="zbody body">${brachio}</g></g></g>`
-   +`<ellipse cx="110" cy="480" rx="140" ry="30" fill="#5aa64a"/>`+sign(268,470,'Zachesaurus rex')
+   +`<ellipse cx="110" cy="480" rx="140" ry="30" fill="#5aa64a"/>`+sign(268,505,'Zachesaurus rex')
    +cells.map((p,i)=>`<g data-t="leaf" data-i="${i}" transform="translate(${p[0]} ${p[1]})"><g class="in hint"><circle r="23" fill="#fff" opacity=".001"/><g transform="rotate(${rand(-50,50)}) scale(1.2)">${leafP}</g></g></g>`).join('');
   showTarget(leafIcon,n,0);
   again=()=>say(T.forestIntro(n));again();
