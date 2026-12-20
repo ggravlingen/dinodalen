@@ -1,0 +1,21 @@
+# Dinodalen
+
+Ett räknespel för barn runt 4–5 år. Hela spelet ligger i `index.html` (HTML, CSS, JavaScript och SVG-grafik utan byggsteg). Roboten Bippo läser upp allt med förinspelade ljudfiler i `voice/`.
+
+## Arbetsflöde
+
+- Pusha aldrig direkt till `main`. Gör varje ändring på en egen branch och öppna en pull request.
+- När en PR mergas till `main` publicerar `.github/workflows/deploy.yml` sidan automatiskt på GitHub Pages: https://ggravlingen.github.io/dinodalen/
+- Bara `index.html` och mappen `voice/` publiceras.
+- Versionsnumret har formatet `yyyy.m.v`: år, månad och löpnummer för ändringar i `main` den månaden. Deploy-flödet räknar fram det och byter ut `__VERSION__` och `__UPDATED__` i `index.html`. Det visas i vuxenmenyn. Ändra inte de platshållarna för hand.
+
+## Om koden
+
+- Gränssnittet och allt Bippo säger är på svenska. Barnen kan inte läsa, så allt viktigt ska både synas som bild, siffra eller prickar och sägas högt.
+- Allt Bippo säger finns i objektet `T` i `index.html`. Spelet säger bara text som har en inspelad fil i `voice/manifest.json`; det finns ingen talsyntes i webbläsaren. Ändrar eller lägger du till en replik måste den spelas in igen enligt README (`tools/dump_phrases.js` och `tools/make_voice.py`, rösten `sv_SE-alma-medium` i Piper). En replik som saknas blir tyst.
+- Rösten Alma har licensen CC BY 4.0 och krediteras i README och i vuxenmenyn. Behåll erkännandet.
+- Robotklangen läggs på i webbläsaren med WebAudio (`robotIn()`), inte i ljudfilerna.
+- Inställningar och klistermärken sparas i `localStorage` under nyckeln `dinodalen.v1`. Behåll nyckeln och formatet, eller konvertera gammal data, så att barnen inte tappar sina klistermärken.
+- Svårighetsgraden styrs av `R` (talområden per plats för `L` = Lillen och `S` = Stora).
+- Ingen lek får ha "game over". Fel svar leder till att Bippo räknar tillsammans med barnet.
+- Testa på en smal mobilskärm (360 px bred): Bippo och tre svarsknappar ska få plats på en rad.

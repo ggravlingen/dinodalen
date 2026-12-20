@@ -1,0 +1,55 @@
+name: Publicera på GitHub Pages
+
+# Körs varje gång något kommer in i main, till exempel när en PR mergas.
+# Kan också startas för hand under fliken Actions.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Hela historiken behövs för att räkna fram versionsnumret.
+          fetch-depth: 0
+      - uses: actions/configure-pages@v6
+      - name: Samla ihop sidan
+        # Bara spelet och Bippos röstfiler publiceras, inte README, CLAUDE.md eller tools/.
+        run: |
+          mkdir _site
+          cp index.html _site/
+          cp -r voice _site/
+      - name: Sätt versionsnummer och datum
+        # Version yyyy.m.v: år, månad och löpnummer för ändringar i main den månaden.
+        # Datumet är när den senaste ändringen kom in i main, i svensk tid.
+        run: |
+          export TZ=Europe/Stockholm
+          YEAR=$(git log -1 --format=%cd --date=format-local:%Y)
+          MONTH=$(git log -1 --format=%cd --date=format-local:%-m)
+          DATE=$(git log -1 --format=%cd --date=format-local:%Y-%m-%d)
+          START=$(git log -1 --format=%cd --date=format-local:%Y-%m-01)
+          N=$(git log --first-parent --since="$START 00:00" --format=%H HEAD | wc -l)
+          VERSION="$YEAR.$MONTH.$N"
+          sed -i "s/__VERSION__/$VERSION/g; s/__UPDATED__/$DATE/g" _site/index.html
+          grep -q "data-v=\"$VERSION\"" _site/index.html
+          echo "Version $VERSION, senast ändrad $DATE"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5

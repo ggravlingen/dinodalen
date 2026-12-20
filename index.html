@@ -160,6 +160,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
     </div>
 <p style="font-size:14px;opacity:.75">Bippos röst: Alma (sv_SE-alma-medium) av yeagersthlm, licens CC BY 4.0, inspelad med talsyntesen Piper (öppen källkod).</p>
     <button class="pill" id="reset">Nollställ klistermärken</button>
+    <!-- __VERSION__ och __UPDATED__ byts ut av deploy-flödet (.github/workflows/deploy.yml) -->
+    <p id="ver" data-v="__VERSION__" data-d="__UPDATED__" style="font-size:14px;opacity:.75"></p>
     <button class="close" id="adultclose">Stäng</button>
   </div>
 </div>
@@ -616,6 +618,7 @@ gear.addEventListener('pointerdown',e=>{e.preventDefault();gear.classList.add('h
 gear.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openAdult()});
 $('#startadult').onclick=()=>openAdult();
 function syncAdult(){
+  const ve=$('#ver');ve.textContent=ve.dataset.v.startsWith('__')?'Utvecklingsversion (inte publicerad)':`Version ${ve.dataset.v}, senast ändrad ${ve.dataset.d}`;
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('sel',b.dataset.mode===S.mode));
   document.querySelectorAll('[data-sound]').forEach(b=>b.classList.toggle('sel',(b.dataset.sound==='1')===!!S.sound));
 }
