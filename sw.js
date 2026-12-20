@@ -1,5 +1,5 @@
 /* Dinodalen offline: sidan, ikonerna och alla Bippos röstfiler sparas i webbläsaren.
-   Sidan och voice/manifest.json hämtas från nätet först, så att en ny version syns direkt när man är uppkopplad.
+   Sidan och voice/manifest.json hämtas från nätet först (förbi webbläsarens cache), så att en ny version syns direkt när man är uppkopplad.
    Röstfiler, ikoner och typsnitt tas från cachen först.
    Spelar du in röstfiler igen under samma namn, höj CACHE-numret så att de gamla byts ut. */
 const CACHE='dinodalen-8';
@@ -16,7 +16,7 @@ self.addEventListener('fetch',e=>{
  if(page||man){
   // sidan och replikernas manifest: nätet först, cachen om man är offline
   const key=page?'./':'voice/manifest.json';
-  e.respondWith(fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(CACHE).then(x=>x.put(key,c))}return res}).catch(()=>caches.match(key)));return}
+  e.respondWith(fetch(r.url,{cache:'no-store'}).then(res=>{if(res.ok){const c=res.clone();caches.open(CACHE).then(x=>x.put(key,c))}return res}).catch(()=>caches.match(key)));return}
  if(u.origin==location.origin||u.host=='fonts.googleapis.com'||u.host=='fonts.gstatic.com'){
   // allt annat: cachen först, annars nätet (och spara det)
   e.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(res=>{if(res.ok||res.type=='opaque'){const c=res.clone();caches.open(CACHE).then(x=>x.put(r,c))}return res})))}
