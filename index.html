@@ -109,6 +109,13 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 @keyframes wave{to{transform:rotate(-25deg)}}
 .mon .meyes{animation:blink 3.2s infinite;transform-box:fill-box;transform-origin:center}
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+/* kartan: monstret i grottans ikon blinkar och dinoungen i sjön doppar sig ibland */
+#svg .mblink{animation:mblink 5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes mblink{0%,60%,64%,90%,94%,100%{transform:scaleY(1)}62%,92%{transform:scaleY(.1)}}
+#svg .dunk{animation:dunk 7s ease-in-out infinite}
+@keyframes dunk{0%,62%{transform:translateY(0)}70%,80%{transform:translateY(32px)}88%{transform:translateY(-4px)}93%,100%{transform:translateY(0)}}
+#svg .ripple{animation:ripple 7s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ripple{0%,66%{opacity:0;transform:scale(.6)}72%{opacity:.9;transform:scale(1)}82%{opacity:0;transform:scale(2)}100%{opacity:0}}
 .ff .halo{opacity:.12;transition:opacity .4s}.ff.on .halo{opacity:.9}
 .ff .core{fill:#a59b5a;transition:fill .3s}.ff.on .core{fill:#fff59d}
 /* overlays */
@@ -420,11 +427,11 @@ const ICON={
   nest:`<ellipse cx="0" cy="16" rx="36" ry="13" fill="#8a5a35"/><g transform="translate(-15 2) scale(.38)">${egg(0)}</g><g transform="translate(15 2) scale(.38)">${egg(2)}</g><g transform="translate(0 -4) scale(.42)">${egg(4)}</g><path d="M-34 14 Q0 30 34 14" stroke="#6b4226" stroke-width="5" fill="none"/>`,
   forest:`${fern(0,30,.42)}<g transform="translate(14 22) scale(.5)">${leafP}</g>`,
   volcano:`<polygon points="-36,28 -12,-16 12,-16 36,28" fill="#8d5a3b"/><ellipse cx="0" cy="-16" rx="12" ry="4" fill="#ff6b35"/><path d="M-4 -16 q-2 12 2 18 q4 -8 2 -18z" fill="#ff6b35"/><circle cx="-10" cy="-28" r="5" fill="#6d6875"/><circle cx="12" cy="-34" r="4" fill="#6d6875"/>`,
-  lake:`<ellipse cx="0" cy="12" rx="38" ry="18" fill="#4ea8de"/><g transform="translate(0 0) scale(.75)">${baby('#7bc96f')}</g>`,
+  lake:`<defs><clipPath id="dunkclip"><rect x="-40" y="-60" width="80" height="72"/></clipPath></defs><ellipse cx="0" cy="12" rx="38" ry="18" fill="#4ea8de"/><ellipse class="ripple" cx="0" cy="12" rx="14" ry="4" fill="none" stroke="#d6f0ff" stroke-width="2.5" opacity="0"/><g clip-path="url(#dunkclip)"><g class="dunk"><g transform="scale(.75)">${baby('#7bc96f')}</g></g></g>`,
   fossils:`<ellipse cx="0" cy="20" rx="36" ry="14" fill="#a0673e"/><g transform="translate(0 -4) rotate(-20) scale(1.2)">${bone}</g>`,
   apple:`<rect x="-6" y="0" width="12" height="30" rx="4" fill="#8a5a35"/><circle cx="0" cy="-10" r="30" fill="#5aa64a"/><circle cx="-12" cy="-14" r="6" fill="#e63946"/><circle cx="10" cy="-20" r="6" fill="#e63946"/><circle cx="8" cy="2" r="6" fill="#e63946"/><path d="M-34 30 h68" stroke="#a0673e" stroke-width="4"/>`,
   share:`<path d="M-38 30 L-28 -2 H28 L38 30Z" fill="#e76f51"/><path d="M-33 14 H33 M-12 -2 L-14 30 M12 -2 L14 30" stroke="#fff" stroke-width="5" opacity=".7"/><g transform="translate(-10 -10) rotate(-30) scale(.75)">${leafP}</g><g transform="translate(8 -14) rotate(25) scale(.75)">${leafP}</g><g transform="translate(0 -4) rotate(80) scale(.75)">${leafP}</g>`,
-  cave:`<path d="M-38 30 Q-36 -32 0 -34 Q36 -32 38 30Z" fill="#3a3357"/><path d="M-20 30 Q-18 -8 0 -10 Q18 -8 20 30Z" fill="#14122a"/><circle cx="-6" cy="12" r="4.5" fill="#fff"/><circle cx="6" cy="12" r="4.5" fill="#fff"/><circle cx="-5" cy="13" r="2.2" fill="#14122a"/><circle cx="7" cy="13" r="2.2" fill="#14122a"/><circle cx="-14" cy="-2" r="2.5" fill="#fff59d"/>`,
+  cave:`<path d="M-38 30 Q-36 -32 0 -34 Q36 -32 38 30Z" fill="#3a3357"/><path d="M-20 30 Q-18 -8 0 -10 Q18 -8 20 30Z" fill="#14122a"/><g class="mblink"><circle cx="-6" cy="12" r="4.5" fill="#fff"/><circle cx="6" cy="12" r="4.5" fill="#fff"/><circle cx="-5" cy="13" r="2.2" fill="#14122a"/><circle cx="7" cy="13" r="2.2" fill="#14122a"/></g><circle cx="-14" cy="-2" r="2.5" fill="#fff59d"/>`,
 };
 const iconSvg=(id,vb='-46 -46 92 92')=>`<svg viewBox="${vb}" aria-hidden="true">${ICON[id]}</svg>`;
 const leafIcon=`<svg viewBox="-20 -20 40 40" aria-hidden="true">${leafP}</svg>`;
