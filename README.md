@@ -11,8 +11,8 @@ allt på svenska och visar poängen, så barnen behöver inte kunna läsa.
 | Plats | Vad man gör |
 |---|---|
 | Boet | Kläcker ägg och räknar dinobebisarna |
-| Ormbunksskogen | Matar långhalsen med rätt antal blad |
-| Vulkanen | Räknar stenarna som vulkanen spottar ut |
+| Ormbunksskogen | Matar långhalsen Zachesaurus rex med rätt antal blad |
+| Melvins vulkan | Räknar stenarna som vulkanen spottar ut |
 | Sjön | Hjälper dinoungar upp på flottar med tio platser |
 | Äppelträdet | Plus och minus: äpplen ramlar ner i korgen eller äts upp, och man svarar hur många det blir |
 | Fossilberget | Gräver fram tiohögar och enstaka ben, upp till 50 |
