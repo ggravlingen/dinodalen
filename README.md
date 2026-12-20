@@ -2,7 +2,7 @@
 
 Ett räknespel för barn runt 4–5 år. Man trycker sig runt i en dal med dinosaurier
 och räknar ägg, blad, stenar, dinoungar, ben och eldflugor. Roboten Bippo läser upp
-allt på svenska och visar poängen, så barnen behöver inte kunna läsa.
+allt på svenska, så barnen behöver inte kunna läsa.
 
 **Spela:** https://ggravlingen.github.io/dinodalen/
 
