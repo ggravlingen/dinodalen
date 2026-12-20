@@ -307,18 +307,37 @@ function later(ms,f){const g=gen;setTimeout(()=>{if(g===gen)f()},ms)}
 /* Ljudet kan fastna när hörlurar kopplas in eller ur (eller efter ett samtal): då byggs
    ljudmotorn upp igen. audio() körs vid varje tryck, så nästa tryck får igång ljudet. */
 let ac=null,acBad=false;
+/* iPhone i tyst läge stänger av Web Audio, som om det vore ringsignaler. Spelet ber därför om
+   "uppspelning" (som musik), så att Bippo hörs ändå. iOS 17+: audioSession. Äldre iOS: ett
+   osynligt <audio>-element med tystnad i loop gör samma sak; det startas vid första trycket. */
+function playbackSession(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}}
+playbackSession();
+let quiet=null;
+function quietLoop(){
+  if(navigator.audioSession||(quiet&&!quiet.paused))return;
+  if(!quiet){
+    const n=800,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
+    w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+    v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
+    quiet=document.createElement('audio');quiet.id='quiet';quiet.loop=true;quiet.preload='auto';quiet.setAttribute('playsinline','');quiet.setAttribute('x-webkit-airplay','deny');
+    quiet.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
+  }
+  const p=quiet.play();if(p&&p.catch)p.catch(()=>{});
+}
 function mkAudio(){
-  hush();
+  hush();playbackSession();
   try{if(ac&&ac.state!=='closed')ac.close().catch(()=>{})}catch(e){}
   ac=null;vin=null;bufs.clear();acBad=false;
   try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
   if(ac)ac.onstatechange=()=>{if(ac&&ac.state!=='running'&&ac.state!=='suspended')acBad=true};
 }
 function audio(){
+  quietLoop();
   if(!ac||acBad||ac.state==='closed')mkAudio();
   if(ac&&ac.state!=='running'){const p=ac.resume();if(p&&p.catch)p.catch(()=>{acBad=true})}
 }
-document.addEventListener('pointerdown',audio,true);
+// Safari på iPhone räknar inte alltid pointerdown som ett tryck som får starta ljud, så även touchend och click.
+['pointerdown','touchend','click'].forEach(e=>document.addEventListener(e,audio,true));
 navigator.mediaDevices?.addEventListener?.('devicechange',()=>{acBad=true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&ac.state!=='running'){const p=ac.resume();if(p&&p.catch)p.catch(()=>{acBad=true})}});
 function tone(f1,f2,d,type='sine',v=.18,delay=0){if(!ac||!S.sound)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.05)}
