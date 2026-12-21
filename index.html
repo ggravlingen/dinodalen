@@ -191,9 +191,9 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 #go svg{width:60px;height:60px;margin-left:8px}
 #startadult{margin-top:14px;min-height:48px;padding:8px 20px;border-radius:24px;border:2px solid #ffd166;background:transparent;color:#fff;font-weight:700;font-size:17px}
 @media (max-width:380px){#robo{width:70px;height:100px}.choices{gap:7px}.ch{width:76px}.ch b{font-size:48px}.ch .dots{max-width:68px}.num{font-size:56px}}
-/* påskägg: Konamikoden (svep upp upp ner ner vänster höger vänster höger på startskärmen) ger 8-bitarsläge */
+/* påskägg: Konamikoden (svep upp upp ner ner vänster höger vänster höger på startskärmen eller kartan) ger 8-bitarsläge */
 #start{touch-action:none}
-#start.crt{animation:crt .8s steps(8) 1}
+#start.crt,#app.crt{animation:crt .8s steps(8) 1}
 @keyframes crt{0%{filter:brightness(3) contrast(2);transform:scaleY(.02)}20%{filter:brightness(2);transform:scaleY(1.04)}40%{filter:brightness(.5) hue-rotate(90deg);transform:translateX(-6px)}60%{filter:brightness(1.6) hue-rotate(200deg);transform:translateX(5px)}80%{filter:brightness(.8);transform:none}100%{filter:none}}
 html.retro #svg,html.retro #herosvg,html.retro #robo svg{filter:url(#pix)}
 html.retro #stage::after,html.retro #start::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.13) 2px 4px)}
@@ -1039,14 +1039,20 @@ const KONAMI='UUDDLRLR';let kq='',sw=null;
 function konami(d){kq=(kq+d).slice(-8);if(kq!==KONAMI)return;kq='';audio();
   // eget litet chiptune-jingel
   [523,659,784,1047,784,1047,1319,1568].forEach((f,i)=>tone(f,f*1.001,i<7?.12:.5,'square',.07,i*.12));
-  const st=$('#start');st.classList.remove('crt');st.getBoundingClientRect();st.classList.add('crt');
+  const st=$('#start').hidden?$('#app'):$('#start');st.classList.remove('crt');st.getBoundingClientRect();st.classList.add('crt');later(900,()=>st.classList.remove('crt'));
   retro=true;document.documentElement.classList.add('retro')}
+// koden fungerar på startskärmen och på kartan (inte mitt i en lek eller när vuxenmenyn är öppen)
 const startEl=$('#start');
-startEl.addEventListener('pointerdown',e=>{sw=e.target.closest('button')?null:[e.clientX,e.clientY]});
-startEl.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw[0],dy=e.clientY-sw[1];sw=null;
-  if(Math.max(Math.abs(dx),Math.abs(dy))<30)return;konami(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'))});
-startEl.addEventListener('pointercancel',()=>{sw=null});
-document.addEventListener('keydown',e=>{const d={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];if(d&&!startEl.hidden)konami(d)});
+const konamiOn=()=>!startEl.hidden||(cur==='map'&&$('#adult').hidden&&fx.hidden);
+const swipeEnd=(x,y)=>{if(!sw)return;const dx=x-sw[0],dy=y-sw[1];sw=null;
+  if(!konamiOn()||Math.max(Math.abs(dx),Math.abs(dy))<30)return;konami(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'))};
+// fingret: pekhändelser, eftersom kartan scrollar och då avbryts pointer-händelserna
+document.addEventListener('touchstart',e=>{sw=e.touches.length===1&&!e.target.closest('button')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+document.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(t)swipeEnd(t.clientX,t.clientY)},{passive:true});
+// musen på datorn
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')sw=e.target.closest('button')?null:[e.clientX,e.clientY]});
+document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')swipeEnd(e.clientX,e.clientY)});
+document.addEventListener('keydown',e=>{const d={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];if(d&&konamiOn())konami(d)});
 
 /* start */
 $('#herosvg').innerHTML=dino({x:-20,y:0,s:1,c:'#8fd17a'})+`<g transform="translate(70 22) scale(.7)">${baby('#f6bd60')}</g><g transform="translate(-80 30) scale(.5)">${egg(1)}</g>`;

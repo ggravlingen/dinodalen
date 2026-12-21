@@ -28,7 +28,7 @@ eller **Stora** (tal upp till 50).
 
 ## Hemligt
 
-Svep upp, upp, ner, ner, vänster, höger, vänster, höger på startskärmen (eller använd piltangenterna på datorn), så spelas ett litet jingel och spelet blir ett 8-bitarsspel: pixlig grafik, linjer som på en gammal tv, dinosaurier i regnbågens färger och ljudeffekter i fyrkantsvåg. Det gäller tills sidan laddas om.
+Svep upp, upp, ner, ner, vänster, höger, vänster, höger på startskärmen eller kartan (eller använd piltangenterna på datorn), så spelas ett litet jingel och spelet blir ett 8-bitarsspel: pixlig grafik, linjer som på en gammal tv, dinosaurier i regnbågens färger och ljudeffekter i fyrkantsvåg. Det gäller tills sidan laddas om.
 
 ## Filer
 
