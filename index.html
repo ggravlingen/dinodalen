@@ -195,7 +195,10 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 #start{touch-action:none}
 #start.crt,#app.crt{animation:crt .8s steps(8) 1}
 @keyframes crt{0%{filter:brightness(3) contrast(2);transform:scaleY(.02)}20%{filter:brightness(2);transform:scaleY(1.04)}40%{filter:brightness(.5) hue-rotate(90deg);transform:translateX(-6px)}60%{filter:brightness(1.6) hue-rotate(200deg);transform:translateX(5px)}80%{filter:brightness(.8);transform:none}100%{filter:none}}
-html.retro #svg,html.retro #herosvg,html.retro #robo svg{filter:url(#pix)}
+/* spelbilden: filterytan är begränsad till skärmytan (userSpaceOnUse). Med objectBoundingBox blev den jättestor av
+   bakgrundsrektanglarna, och då ritade Safari ingenting alls. Små bilder (Bippo, startdinon) använder #pixs. */
+html.retro #svg{filter:url(#pix);overflow:hidden}
+html.retro #herosvg,html.retro #robo svg{filter:url(#pixs)}
 html.retro #stage::after,html.retro #start::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.13) 2px 4px)}
 html.retro .dino{animation:rainbow 3s linear infinite}
 @keyframes rainbow{to{filter:hue-rotate(360deg)}}
@@ -217,7 +220,7 @@ html.retro #start h1{font-family:ui-monospace,Menlo,Consolas,monospace;letter-sp
 </div>
 
 <!-- 8-bitarsläget: mosaikfilter som gör grafiken pixlig (används bara efter Konamikoden) -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pix" x="0" y="0" width="1" height="1"><feFlood x="1" y="1" width="2" height="2"/><feComposite width="4" height="4"/><feTile result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/><feMorphology operator="dilate" radius="1"/></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pix" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><feFlood x="1" y="1" width="2" height="2"/><feComposite width="4" height="4"/><feTile result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/><feMorphology operator="dilate" radius="1"/></filter><filter id="pixs" x="0" y="0" width="1" height="1"><feFlood x="1" y="1" width="2" height="2"/><feComposite width="4" height="4"/><feTile result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/><feMorphology operator="dilate" radius="1"/></filter></svg>
 <div id="start">
   <svg class="hero" viewBox="-110 -70 220 130" aria-hidden="true" id="herosvg"></svg>
   <h1>Dinodalen</h1>
@@ -1006,7 +1009,7 @@ function go(id){
   gen++;busy=false;hush();robo.classList.remove('party');fx.innerHTML='';fx.hidden=true;cur=id;again=null;
   svg.setAttribute('viewBox','0 0 400 500');$('#stage').classList.remove('scroll','drag');$('#stage').scrollTop=0;
   svg.innerHTML='';panel.innerHTML='';$('#home').hidden=id==='map';$('#adultbtn').hidden=id!=='map';
-  scenes[id].start();
+  scenes[id].start();fitPix();
   preload(scenePhrases(id));
 }
 svg.addEventListener('pointerdown',e=>{if(cur==='map')return;const t=e.target.closest('[data-t]');if(!t||busy)return;e.preventDefault();audio();scenes[cur].tap&&scenes[cur].tap(t.dataset.t,+t.dataset.i,t,e)});
@@ -1040,7 +1043,10 @@ function konami(d){kq=(kq+d).slice(-8);if(kq!==KONAMI)return;kq='';audio();
   // eget litet chiptune-jingel
   [523,659,784,1047,784,1047,1319,1568].forEach((f,i)=>tone(f,f*1.001,i<7?.12:.5,'square',.07,i*.12));
   const st=$('#start').hidden?$('#app'):$('#start');st.classList.remove('crt');st.getBoundingClientRect();st.classList.add('crt');later(900,()=>st.classList.remove('crt'));
-  retro=true;document.documentElement.classList.add('retro')}
+  retro=true;document.documentElement.classList.add('retro');fitPix()}
+// pixelfiltrets yta = spelbildens storlek (i CSS-pixlar), så att den aldrig blir större än nödvändigt
+function fitPix(){if(!retro)return;const f=$('#pix');f.setAttribute('width',Math.ceil(svg.clientWidth)+2);f.setAttribute('height',Math.ceil(svg.clientHeight)+2)}
+addEventListener('resize',fitPix);
 // koden fungerar på startskärmen och på kartan (inte mitt i en lek eller när vuxenmenyn är öppen)
 const startEl=$('#start');
 const konamiOn=()=>!startEl.hidden||(cur==='map'&&$('#adult').hidden&&fx.hidden);
