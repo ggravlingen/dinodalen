@@ -27,7 +27,7 @@ Ett räknespel för barn runt 4–5 år. Hela spelet ligger i `index.html` (HTML
 - Vulkanen heter Melvins vulkan.
 
 ## Påskägg
-- Konamikoden (bara pilarna: svep `UUDDLRLR` på startskärmen, eller piltangenterna) sätter klassen `retro` på `<html>` via `konami()` i `index.html`: SVG-filtret `#pix` gör grafiken pixlig, `.dino` byter färg och `tone()` spelar fyrkantsvåg. Det sparas inte. `dino()` ger därför sina figurer klassen `dino`.
+- Konamikoden (bara pilarna: svep `UUDDLRLR` på startskärmen eller kartan, eller piltangenterna; fingersvep läses med touch-händelser eftersom kartan scrollar) sätter klassen `retro` på `<html>` via `konami()` i `index.html`: SVG-filtret `#pix` gör grafiken pixlig, `.dino` byter färg och `tone()` spelar fyrkantsvåg. Det sparas inte. `dino()` ger därför sina figurer klassen `dino`.
 
 ## Uppdateringar
 - `checkVer()` i `index.html` frågar servern (förbi cacherna) vilken version som ligger ute när sidan öppnas, när appen kommer fram igen och när man går till kartan. Är den nyare laddas sidan om, på startskärmen direkt, annars nästa gång man går till kartan. Lokalt (`__VERSION__`) görs ingen kontroll.
