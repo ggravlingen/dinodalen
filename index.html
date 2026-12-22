@@ -203,6 +203,7 @@ html.retro #stage::after,html.retro #start::after{content:'';position:absolute;i
 html.retro .dino{animation:rainbow 3s linear infinite}
 @keyframes rainbow{to{filter:hue-rotate(360deg)}}
 html.retro #start h1{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;text-shadow:4px 4px 0 #e63946}
+@media (max-height:760px){.card{padding:16px 18px;gap:8px}.card h2{font-size:26px}.pill,.close{min-height:46px;padding:4px 12px;line-height:1.2}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -242,6 +243,11 @@ html.retro #start h1{font-family:ui-monospace,Menlo,Consolas,monospace;letter-sp
       <button class="pill" data-sound="1">På</button>
       <button class="pill" data-sound="0">Av</button>
     </div>
+    <p>Lugn bakgrundsmusik:</p>
+    <div class="opt">
+      <button class="pill" data-music="1">På</button>
+      <button class="pill" data-music="0">Av</button>
+    </div>
 <p style="font-size:14px;opacity:.75">Bippos röst: Alma (sv_SE-alma-medium) av yeagersthlm, licens CC BY 4.0, inspelad med talsyntesen Piper (öppen källkod).</p>
     <!-- __VERSION__ och __UPDATED__ byts ut av deploy-flödet (.github/workflows/deploy.yml) -->
     <p id="ver" data-v="__VERSION__" data-d="__UPDATED__" style="font-size:14px;opacity:.75"></p>
@@ -255,7 +261,7 @@ html.retro #start h1{font-family:ui-monospace,Menlo,Consolas,monospace;letter-sp
 const $=s=>document.querySelector(s);
 const svg=$('#svg'),panel=$('#pc'),fx=$('#fx'),robo=$('#robo');
 const KEY='dinodalen.v1';
-const S={mode:'L',sound:true,seen:false,last:null};
+const S={mode:'L',sound:true,music:false,seen:false,last:null};
 // klistermärken finns inte längre: gammal sparad data läses, men stickers tas bort
 try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');if(d&&typeof d==='object'){Object.assign(S,d);delete S.stickers}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -342,8 +348,8 @@ function robotIn(){
   const dg=ac.createGain();dg.gain.value=.6;dl.connect(dg);dg.connect(out);
   return vin;
 }
-function talk(on,id){if(on||id===sayId)robo.classList.toggle('talk',on)}
-function hush(){sayId++;robo.classList.remove('talk');if(curSrc){curSrc.onended=null;try{curSrc.stop()}catch(e){}curSrc=null}}
+function talk(on,id){if(on||id===sayId){robo.classList.toggle('talk',on);musicDuck()}}
+function hush(){sayId++;robo.classList.remove('talk');if(curSrc){curSrc.onended=null;try{curSrc.stop()}catch(e){}curSrc=null}musicDuck()}
 window.__missing=[];
 function say(text,then,retry){
   hush();
@@ -386,7 +392,7 @@ function quietLoop(){
   const p=quiet.play();if(p&&p.catch)p.catch(()=>{});
 }
 function mkAudio(){
-  hush();playbackSession();
+  hush();musicStop(true);playbackSession();
   try{if(ac&&ac.state!=='closed')ac.close().catch(()=>{})}catch(e){}
   ac=null;vin=null;bufs.clear();acBad=false;
   try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
@@ -396,6 +402,7 @@ function audio(){
   quietLoop();
   if(!ac||acBad||ac.state==='closed')mkAudio();
   if(ac&&ac.state!=='running'){const p=ac.resume();if(p&&p.catch)p.catch(()=>{acBad=true})}
+  musicSync();
 }
 // Safari på iPhone räknar inte alltid pointerdown som ett tryck som får starta ljud, så även touchend och click.
 ['pointerdown','touchend','click'].forEach(e=>document.addEventListener(e,audio,true));
@@ -403,6 +410,60 @@ navigator.mediaDevices?.addEventListener?.('devicechange',()=>{acBad=true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&ac.state!=='running'){const p=ac.resume();if(p&&p.catch)p.catch(()=>{acBad=true})}});
 function tone(f1,f2,d,type='sine',v=.18,delay=0){if(!ac||!S.sound)return;if(retro){type='square';v=Math.min(v,.08)}const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.05)}
 function noise(d,v=.2,f=1200,delay=0){if(!ac||!S.sound)return;const t=ac.currentTime+delay,len=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,len,ac.sampleRate),ch=b.getChannelData(0);for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);const s=ac.createBufferSource();s.buffer=b;const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=f;const g=ac.createGain();g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(ac.destination);s.start(t)}
+/* ---------- bakgrundsmusik: en egen, långsam speldosevaggvisa (slås på i vuxenmenyn) ---------- */
+/* musik-start */
+// Tretakt, ett slag i sekunden. Varje fras är fyra takter: ackord per takt och melodi som [slag, ton] (MIDI-nummer).
+const MCH={C:[48,55,64],Am:[45,52,60],F:[41,48,57],G:[43,50,59]};
+const MPH={
+  a:{ch:['C','Am','F','G'],m:[[0,76],[2,79],[3,81],[5,76],[6,72],[8,69],[9,74]]},
+  b:{ch:['Am','F','C','G'],m:[[0,84],[2,81],[3,79],[4,81],[6,76],[8,72],[9,74],[11,67]]},
+  c:{ch:['F','C','Am','G'],m:[[0,81],[1,79],[2,76],[3,79],[6,72],[7,74],[8,76],[9,74]]},
+  d:{ch:['F','G','C','C'],m:[[0,69],[2,72],[3,74],[5,67],[6,72]]},
+};
+const MSEQ=['abd','acd','cbd','bad'];
+const mhz=n=>440*Math.pow(2,(n-69)/12);
+function musicOut(c){const out=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;out.connect(lp);lp.connect(c.destination);return out}
+// speldosetonen: sinus med två svaga övertoner som dör ut snabbt
+function musicPling(c,out,n,t,v){
+  [[1,1,3.6],[2,.22,1.6],[4,.07,.5]].forEach(([h,a,d])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=mhz(n)*h;
+    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*a,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.05)});
+}
+// den varma tonen under: ackordet tonar sakta in och ut och glider in i nästa
+function musicPad(c,out,ch,t){MCH[ch].forEach((n,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=mhz(n);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(i===2?.02:.032,t+1.4);g.gain.setValueAtTime(i===2?.02:.032,t+2.4);g.gain.linearRampToValueAtTime(.0001,t+4.4);o.connect(g);g.connect(out);o.start(t);o.stop(t+4.5)})}
+// en takt i taget; st minns var i musiken vi är
+function musicBar(c,out,st,t){
+  if(!st.q.length)st.q=[...MSEQ[Math.floor(Math.random()*MSEQ.length)],'-'];
+  const f=st.q[0];
+  if(f==='-'){musicPad(c,out,st.bar?'F':'C',t);if(++st.bar>1){st.bar=0;st.q.shift()}return}
+  const p=MPH[f],b=st.bar;musicPad(c,out,p.ch[b],t);
+  p.m.filter(([s])=>s>=b*3&&s<b*3+3).forEach(([s,n])=>musicPling(c,out,n,t+s-b*3+Math.random()*.02,.085+Math.random()*.02));
+  musicPling(c,out,MCH[p.ch[b]][1]+12,t+1,.03);musicPling(c,out,MCH[p.ch[b]][2]+12,t+2,.025);
+  if(++st.bar>3){st.bar=0;st.q.shift()}
+}
+/* musik-slut */
+const MVOL=.8,MDUCK=.3;
+let mus=null;
+function musicStop(now){
+  if(!mus)return;const m=mus;mus=null;clearInterval(m.timer);
+  if(now){try{m.out.disconnect()}catch(e){}return}
+  const t=m.c.currentTime;m.out.gain.cancelScheduledValues(t);m.out.gain.setTargetAtTime(0,t,.15);setTimeout(()=>{try{m.out.disconnect()}catch(e){}},900);
+}
+// startar eller stoppar musiken så att den stämmer med inställningen; går att anropa hur ofta som helst
+function musicSync(){
+  if(!S.music||!ac||ac.state==='closed'||document.hidden){musicStop();return}
+  if(mus&&mus.c===ac)return;
+  musicStop(true);
+  const c=ac,out=musicOut(c),m=mus={c,out,st:{q:[],bar:0},next:c.currentTime+.3};
+  out.gain.value=0;musicDuck();
+  const step=()=>{if(m.next<c.currentTime)m.next=c.currentTime+.1;while(m.next<c.currentTime+1.5){musicBar(c,out,m.st,m.next);m.next+=3}};
+  m.timer=setInterval(step,400);step();
+}
+// Bippo ska alltid höras tydligt: musiken sänks mjukt när han pratar
+function musicDuck(){if(!mus)return;const g=mus.out.gain,t=mus.c.currentTime,on=robo.classList.contains('talk');g.cancelScheduledValues(t);g.setTargetAtTime(on?MDUCK:MVOL,t,on?.15:.7)}
+// tyst direkt när appen göms eller skärmen låses (annars fortsätter ljudet på iPhone), och igång igen när den visas
+document.addEventListener('visibilitychange',()=>{if(document.hidden)musicStop(true);else musicSync()});
+
 const sfx={
   pop:()=>tone(380,900,.12),
   crack:()=>{noise(.15,.35,3000);tone(900,300,.08,'square',.05)},
@@ -1030,10 +1091,12 @@ function syncAdult(){
   const ve=$('#ver');ve.textContent=ve.dataset.v.startsWith('__')?'Utvecklingsversion (inte publicerad)':`Version ${ve.dataset.v}, senast ändrad ${ve.dataset.d}`;
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('sel',b.dataset.mode===S.mode));
   document.querySelectorAll('[data-sound]').forEach(b=>b.classList.toggle('sel',(b.dataset.sound==='1')===!!S.sound));
+  document.querySelectorAll('[data-music]').forEach(b=>b.classList.toggle('sel',(b.dataset.music==='1')===!!S.music));
 }
 function openAdult(){syncAdult();$('#adult').hidden=false}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;save();syncAdult()});
 document.querySelectorAll('[data-sound]').forEach(b=>b.onclick=()=>{S.sound=b.dataset.sound==='1';save();syncAdult()});
+document.querySelectorAll('[data-music]').forEach(b=>b.onclick=()=>{S.music=b.dataset.music==='1';save();syncAdult();audio();musicSync()});
 $('#adultclose').onclick=()=>{$('#adult').hidden=true;hush();if(cur&&$('#start').hidden)go(cur)};
 
 /* påskägg: Konamikoden. Svep upp, upp, ner, ner, vänster, höger, vänster, höger på startskärmen

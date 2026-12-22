@@ -26,6 +26,12 @@ allt på svenska, så barnen behöver inte kunna läsa.
 knappen "Vuxna" på kartan i tre sekunder. Där väljer man **Lillen** (mest tal 1–10)
 eller **Stora** (tal upp till 50).
 
+## Musik
+
+I vuxenmenyn går det att slå på **Lugn bakgrundsmusik**, en långsam speldosemelodi som passar
+före läggdags. Den är av från början och valet sparas. Musiken sänks när Bippo pratar och
+tystnar när man lämnar spelet.
+
 ## Hemligt
 
 Svep upp, upp, ner, ner, vänster, höger, vänster, höger på startskärmen eller kartan (eller använd piltangenterna på datorn), så spelas ett litet jingel och spelet blir ett 8-bitarsspel: pixlig grafik, linjer som på en gammal tv, dinosaurier i regnbågens färger och ljudeffekter i fyrkantsvåg. Det gäller tills sidan laddas om.
