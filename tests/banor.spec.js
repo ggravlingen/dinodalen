@@ -1,0 +1,84 @@
+// Varje bana spelas till belöningen i båda svårighetsgraderna.
+const {test, expect} = require('./spel');
+
+const LÖS = {
+  async nest(s) {
+    const n = await s.page.locator('[data-t=egg]').count();
+    for (let i = 0; i < n; i++) { await s.tryck('[data-t=egg]', i); await s.vänta(100) }
+    await s.svara(n, {felFörst: true});
+  },
+  async forest(s) {
+    await expect(async () => { await s.tryck('[data-t=leaf]'); expect(await s.page.locator('#re').count()).toBe(1) }).toPass({intervals: [150]});
+  },
+  async volcano(s) {
+    await s.tryck('[data-t=volcano]');
+    await expect(s.page.locator('.ch')).toHaveCount(3);
+    await s.svara(await s.page.locator('[data-t=rock]').count(), {felFörst: true});
+  },
+  async lake(s) {
+    await expect(async () => { await s.tryck('[data-t=baby]'); expect(await s.page.locator('#re').count()).toBe(1) }).toPass({intervals: [250]});
+  },
+  async apple(s) {
+    const {plus, a, b} = await s.page.evaluate(() => scenes.apple);
+    for (let i = 0; i < b + 3; i++) { await s.tryck(plus ? '[data-t=tree]' : '#apples [data-t=apple]'); await s.vänta(200) }
+    const svar = plus ? a + b : a - b;
+    await expect(s.page.locator('.ch')).toHaveCount(3);
+    await expect(s.page.locator('#apples [data-t=apple]')).toHaveCount(svar);
+    await s.svara(svar, {felFörst: true});
+  },
+  async share(s) {
+    const {d, n, per} = await s.page.evaluate(() => scenes.share);
+    // först alla blad till samma dino, sedan delas de rättvist
+    await s.tyst();
+    for (let i = 0; i < n; i++) { await s.tryck('[data-t=pal]'); await s.vänta(150) }
+    await s.vänta(800);
+    await expect(s.page.locator('.ch')).toHaveCount(0);
+    for (let i = 0; i < per * (d - 1); i++) { await s.tryck('[data-t=back]'); await s.vänta(400) }
+    for (let j = 1; j < d; j++) for (let i = 0; i < per; i++) { await s.tryck('[data-t=pal]', j); await s.vänta(300) }
+    await s.svara(per, {felFörst: true});
+  },
+  async fossils(s) {
+    for (let i = 0; i < 6; i++) { await s.tryck('[data-t=m10]'); await s.vänta(200) }
+    await expect(async () => { await s.tryck('[data-t=m1]'); expect(await s.page.locator('#re').count()).toBe(1) }).toPass({intervals: [250]});
+  },
+  async cave(s) {
+    await s.tryck('[data-t=sleepy]');
+    const n = await s.page.locator('[data-t=ff]').count();
+    for (let i = 0; i < n; i++) { await s.tryck('[data-t=ff]', i); await s.vänta(150) }
+  },
+  async build(s) {
+    const p = s.page, n = await p.evaluate(() => scenes.build.n);
+    const mitt = sel => p.$eval(sel, e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] });
+    for (let k = 0; k < n; k++) {
+      const färg = await p.evaluate(() => { const b = scenes.build; return b.p[b.k % b.p.length] });
+      const från = await mitt(`[data-t=brick][data-i="${färg}"] .in`), till = await mitt('#ghosts .gh.nx');
+      await p.mouse.move(...från); await p.mouse.down(); await p.mouse.move(...till, {steps: 6}); await p.mouse.up();
+      await expect.poll(() => p.evaluate(() => scenes.build.k)).toBe(k + 1);
+      await s.vänta(250);
+    }
+  },
+  async train(s) {
+    const w = await s.page.evaluate(() => scenes.train.w);
+    for (const c of w) { await s.tryck(`[data-t=ltr][data-c="${c}"]:not([data-done])`); await s.vänta(150) }
+    await s.svara(w.length, {felFörst: true});
+  },
+};
+
+for (const [mode, namn] of [['L', 'Lillen'], ['S', 'Stora']])
+  for (const id of Object.keys(LÖS))
+    test(`${id} går att klara, ${namn}`, id === 'nest' && mode === 'L' ? {tag: '@ute'} : {}, async ({spel}) => {
+      await spel.starta(mode);
+      await spel.plats(id);
+      await spel.vänta(300);
+      await LÖS[id](spel);
+      await spel.belöning();
+      expect(await spel.page.evaluate(() => S.last)).toBe(id);
+      await spel.tyst();
+      await spel.page.click('#home');
+      await expect.poll(() => spel.scen()).toBe('map');
+    });
+
+test('alla platser på kartan testas', async ({spel}) => {
+  await spel.öppna();
+  expect((await spel.page.evaluate(() => PLACES.map(p => p.id))).sort()).toEqual(Object.keys(LÖS).sort());
+});

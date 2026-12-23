@@ -62,11 +62,23 @@ Inget behöver byggas när du utvecklar: kör `python3 -m http.server 8765` och 
 http://localhost:8765. Vid publiceringen sätter `tools/bygg.py` ihop allt till en enda `index.html`,
 så att telefonen aldrig blandar nya och gamla filer.
 
+## Tester
+
+`tests/` spelar igenom alla banor, Bokstavstågets ord, sovtimern, musiken, konamikoden och
+offline-läget i en Androidmobil (Chromium) och en iPhone (WebKit, Safaris motor). GitHub Actions
+kör dem för varje PR (`.github/workflows/test.yml`). Kör dem själv så här (kräver Node och Python):
+
+```sh
+npm install
+npx playwright install chromium webkit
+npm test
+```
+
 ## Publicering
 
 Gör varje ändring på en egen branch och öppna en pull request. När den mergas till
-`main` bygger GitHub Actions (`.github/workflows/deploy.yml`) sidan och publicerar den
-på GitHub Pages. Bara spelet, röstfilerna och filerna för installation publiceras. Versionsnumret
+`main` kör GitHub Actions (`.github/workflows/deploy.yml`) testerna igen, publicerar sidan på
+GitHub Pages och spelar sedan några banor på den riktiga sidan. Bara spelet, röstfilerna och filerna för installation publiceras. Versionsnumret
 (`yyyy.m.v`) räknas fram automatiskt och visas i vuxenmenyn.
 
 ## Spela in rösten igen

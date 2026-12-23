@@ -1,6 +1,7 @@
 name: Publicera på GitHub Pages
 
-# Körs varje gång något kommer in i main, till exempel när en PR mergas.
+# Körs varje gång något kommer in i main, till exempel när en PR mergas:
+# testar, publicerar och kontrollerar sedan sidan som ligger ute.
 # Kan också startas för hand under fliken Actions.
 on:
   push:
@@ -17,11 +18,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
   deploy:
+    needs: test
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      version: ${{ steps.samla.outputs.version }}
+      adress: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -29,29 +37,41 @@ jobs:
           fetch-depth: 0
       - uses: actions/configure-pages@v6
       - name: Samla ihop sidan
-        # tools/bygg.py lägger in css/ och js/ i index.html, så att sidan blir en enda fil.
-        # Bara spelet, Bippos röstfiler och det som behövs för att installera det publiceras, inte README, CLAUDE.md eller tools/.
-        run: |
-          mkdir _site
-          python3 tools/bygg.py _site/index.html
-          cp manifest.webmanifest sw.js _site/
-          cp -r voice icons _site/
-      - name: Sätt versionsnummer och datum
-        # Version yyyy.m.v: år, månad och löpnummer för ändringar i main den månaden.
-        # Datumet är när den senaste ändringen kom in i main, i svensk tid.
-        run: |
-          export TZ=Europe/Stockholm
-          YEAR=$(git log -1 --format=%cd --date=format-local:%Y)
-          MONTH=$(git log -1 --format=%cd --date=format-local:%-m)
-          DATE=$(git log -1 --format=%cd --date=format-local:%Y-%m-%d)
-          START=$(git log -1 --format=%cd --date=format-local:%Y-%m-01)
-          N=$(git log --first-parent --since="$START 00:00" --format=%H HEAD | wc -l)
-          VERSION="$YEAR.$MONTH.$N"
-          sed -i "s/__VERSION__/$VERSION/g; s/__UPDATED__/$DATE/g" _site/index.html
-          grep -q "data-v=\"$VERSION\"" _site/index.html
-          echo "Version $VERSION, senast ändrad $DATE"
+        id: samla
+        run: bash tools/samla.sh
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  kontroll:
+    # Spelar några banor på den riktiga sidan. Blir det fel skickar GitHub ett mejl.
+    name: Kontrollera sidan som ligger ute
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ADRESS: ${{ needs.deploy.outputs.adress }}
+      VERSION: ${{ needs.deploy.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Vänta tills den nya versionen syns
+        run: |
+          for i in $(seq 40); do
+            if curl -fsS "$ADRESS?v=$i-$RANDOM" | grep -q "data-v=\"$VERSION\""; then echo "Version $VERSION ligger ute"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::Version $VERSION syns inte på $ADRESS"; exit 1
+      - run: npx playwright test --grep @ute
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: rapport-ute
+          path: playwright-report/
+          retention-days: 14

@@ -5,11 +5,18 @@ Ett räknespel för barn runt 4–5 år. Spelet är vanlig HTML, CSS och JavaScr
 ## Arbetsflöde
 
 - Pusha aldrig direkt till `main`. Gör varje ändring på en egen branch och öppna en pull request.
-- När en PR mergas till `main` publicerar `.github/workflows/deploy.yml` sidan automatiskt på GitHub Pages: https://ggravlingen.github.io/dinodalen/
+- När en PR mergas till `main` testar, publicerar och kontrollerar `.github/workflows/deploy.yml` sidan automatiskt på GitHub Pages: https://ggravlingen.github.io/dinodalen/
 - `tools/bygg.py` lägger in `css/` och `js/` i `index.html` vid publiceringen, så att den publicerade sidan är en enda fil och en telefon aldrig blandar nya och gamla filer. Lokalt behövs inget bygge, och `sw.js` registreras inte där.
 - Bara den hopsatta `index.html`, `manifest.webmanifest`, `sw.js` och mapparna `voice/` och `icons/` publiceras.
 - Spelet går att installera på hemskärmen och fungerar offline. `sw.js` sparar sidan, ikonerna och alla röstfiler i `voice/manifest.json` i webbläsaren. Sidan och `voice/manifest.json` hämtas från nätet först, allt annat från cachen. Nya röstfiler (nya namn) hämtas automatiskt, men spelar du in en fil igen under samma namn, eller byter ikoner, höj `CACHE`-numret i `sw.js`.
-- Versionsnumret har formatet `yyyy.m.v`: år, månad och löpnummer för ändringar i `main` den månaden. Deploy-flödet räknar fram det och byter ut `__VERSION__` och `__UPDATED__` i `index.html`. Det visas i vuxenmenyn. Ändra inte de platshållarna för hand.
+- Versionsnumret har formatet `yyyy.m.v`: år, månad och löpnummer för ändringar i `main` den månaden. `tools/samla.sh` räknar fram det och byter ut `__VERSION__` och `__UPDATED__` i `index.html`. Det visas i vuxenmenyn. Ändra inte de platshållarna för hand.
+
+## Tester
+
+- Testerna ligger i `tests/` (Playwright) och körs av `.github/workflows/test.yml` för varje PR, i Chromium (`android`) och WebKit (`iphone`). De kör den hopsatta sidan från `tools/samla.sh`, alltså samma som publiceras. Låt GitHub köra hela sviten; kör lokalt bara det du ändrar, till exempel `npx playwright test tests/taget.spec.js --project=android`.
+- Ny bana: lägg till en lösning i `LÖS` i `tests/banor.spec.js`, annars blir testet rött. Ny funktion: lägg till ett test i samma PR.
+- Tester märkta `@ute` körs också på den riktiga sidan efter publicering. Håll dem få.
+- `package.json` är bara till för testerna. Spelet har inga beroenden.
 
 ## Filer
 
