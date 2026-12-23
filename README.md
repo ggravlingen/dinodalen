@@ -47,10 +47,19 @@ Svep upp, upp, ner, ner, vänster, höger, vänster, höger på startskärmen el
 
 ## Filer
 
-- `index.html` – hela spelet (HTML, CSS, JavaScript och SVG-grafik i en fil)
+- `index.html` – sidans HTML och listan över filerna nedan
+- `css/spel.css` – utseendet
+- `js/banor/` – en fil per bana, plus kartan (`karta.js`) och natten när alla sover (`natten.js`)
+- `js/installningar.js` – vuxenmenyn och räknetalet
+- `js/repliker.js` – allt Bippo säger
+- `js/` i övrigt – gemensamma delar: figurer, ljud, musik, röst, sovtimer, start
 - `voice/` – Bippos inspelade repliker (MP3) och `manifest.json` (text → fil)
 - `manifest.webmanifest`, `sw.js`, `icons/` – gör att spelet går att installera och fungerar offline
 - `tools/` – skript för att spela in replikerna igen
+
+Inget behöver byggas när du utvecklar: kör `python3 -m http.server 8765` och öppna
+http://localhost:8765. Vid publiceringen sätter `tools/bygg.py` ihop allt till en enda `index.html`,
+så att telefonen aldrig blandar nya och gamla filer.
 
 ## Publicering
 
@@ -61,7 +70,7 @@ på GitHub Pages. Bara spelet, röstfilerna och filerna för installation public
 
 ## Spela in rösten igen
 
-Alla repliker finns i objektet `T` i `index.html`. Ändrar du en mening, gör så här:
+Alla repliker finns i objektet `T` i `js/repliker.js`. Ändrar du en mening, gör så här:
 
 ```sh
 pip install piper-tts

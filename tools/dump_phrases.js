@@ -1,4 +1,4 @@
-// Skriver ut alla repliker som spelet kan säga (från allPhrases() i index.html).
+// Skriver ut alla repliker som spelet kan säga (från allPhrases() i js/platser.js).
 // Kör en lokal server i repots rot först: python3 -m http.server 8765
 // Sedan: node tools/dump_phrases.js > phrases.json
 const {chromium} = require('playwright');

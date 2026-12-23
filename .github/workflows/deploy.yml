@@ -29,10 +29,12 @@ jobs:
           fetch-depth: 0
       - uses: actions/configure-pages@v6
       - name: Samla ihop sidan
+        # tools/bygg.py lägger in css/ och js/ i index.html, så att sidan blir en enda fil.
         # Bara spelet, Bippos röstfiler och det som behövs för att installera det publiceras, inte README, CLAUDE.md eller tools/.
         run: |
           mkdir _site
-          cp index.html manifest.webmanifest sw.js _site/
+          python3 tools/bygg.py _site/index.html
+          cp manifest.webmanifest sw.js _site/
           cp -r voice icons _site/
       - name: Sätt versionsnummer och datum
         # Version yyyy.m.v: år, månad och löpnummer för ändringar i main den månaden.
