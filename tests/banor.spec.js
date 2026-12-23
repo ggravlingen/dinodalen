@@ -28,13 +28,17 @@ const LÖS = {
   },
   async share(s) {
     const {d, n, per} = await s.page.evaluate(() => scenes.share);
+    // tryck tills dinon har så många blad: medan Bippo räknar klart ska tryck ignoreras
+    const tills = (sel, k, dino, antal) => expect(async () => {
+      if (await s.page.evaluate(j => scenes.share.has[j], dino) !== antal) await s.tryck(sel, k);
+      expect(await s.page.evaluate(j => scenes.share.has[j], dino)).toBe(antal);
+    }).toPass({intervals: [150], timeout: 40_000});
     // först alla blad till samma dino, sedan delas de rättvist
-    await s.tyst();
-    for (let i = 0; i < n; i++) { await s.tryck('[data-t=pal]'); await s.vänta(150) }
-    await s.vänta(800);
+    for (let i = 1; i <= n; i++) await tills('[data-t=pal]', 0, 0, i);
+    await s.page.waitForFunction(() => !busy);
     await expect(s.page.locator('.ch')).toHaveCount(0);
-    for (let i = 0; i < per * (d - 1); i++) { await s.tryck('[data-t=back]'); await s.vänta(400) }
-    for (let j = 1; j < d; j++) for (let i = 0; i < per; i++) { await s.tryck('[data-t=pal]', j); await s.vänta(300) }
+    for (let i = n - 1; i >= per; i--) await tills('[data-t=back]', 0, 0, i);
+    for (let j = 1; j < d; j++) for (let i = 1; i <= per; i++) await tills('[data-t=pal]', j, j, i);
     await s.svara(per, {felFörst: true});
   },
   async fossils(s) {

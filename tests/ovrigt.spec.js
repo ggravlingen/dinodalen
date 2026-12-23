@@ -89,21 +89,24 @@ test('musiken: av från början, sänks när Bippo pratar, tystnar när sidan g�
   expect(await spel.page.evaluate(() => JSON.parse(localStorage['dinodalen.v1']).music)).toBe(false);
 });
 
-test('fungerar utan internet', {tag: '@ute'}, async ({spel, context}) => {
-  const p = spel.page;
-  await spel.öppna();
-  await p.evaluate(() => navigator.serviceWorker.ready);
-  await p.waitForFunction(async () => {
-    const man = await (await fetch('voice/manifest.json')).json(), k = await caches.keys();
-    return k.length && (await (await caches.open(k[0])).keys()).length >= new Set(Object.values(man)).size;
-  }, null, {timeout: 90_000});
-  await context.setOffline(true);
-  await p.reload();
-  await p.click('#go', {force: true});
-  await expect.poll(() => spel.page.evaluate(() => window.__prat)).toBeGreaterThan(0);
-  await spel.plats('nest');
-  const n = await p.locator('[data-t=egg]').count();
-  for (let i = 0; i < n; i++) { await spel.tryck('[data-t=egg]', i); await spel.vänta(100) }
-  await spel.svara(n);
-  await spel.belöning();
+test.describe('offline', () => {
+  test.skip(({browserName}) => browserName === 'webkit', 'WebKit i Playwright kan inte ladda om en sida offline');
+  test('fungerar utan internet', {tag: '@ute'}, async ({spel, context}) => {
+    const p = spel.page;
+    await spel.öppna();
+    await p.evaluate(() => navigator.serviceWorker.ready);
+    await p.waitForFunction(async () => {
+      const man = await (await fetch('voice/manifest.json')).json(), k = await caches.keys();
+      return k.length && (await (await caches.open(k[0])).keys()).length >= new Set(Object.values(man)).size;
+    }, null, {timeout: 90_000});
+    await context.setOffline(true);
+    await p.reload();
+    await p.click('#go', {force: true});
+    await expect.poll(() => spel.page.evaluate(() => window.__prat)).toBeGreaterThan(0);
+    await spel.plats('nest');
+    const n = await p.locator('[data-t=egg]').count();
+    for (let i = 0; i < n; i++) { await spel.tryck('[data-t=egg]', i); await spel.vänta(100) }
+    await spel.svara(n);
+    await spel.belöning();
+  });
 });
