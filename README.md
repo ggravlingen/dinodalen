@@ -32,6 +32,15 @@ I vuxenmenyn går det att slå på **Lugn bakgrundsmusik**, en långsam speldose
 före läggdags. Den är av från början och valet sparas. Musiken sänks när Bippo pratar och
 tystnar när man lämnar spelet.
 
+## Sovtimer
+
+I vuxenmenyn kan en vuxen sätta en **sovtimer** på 5–30 minuter. Två minuter före säger Bippo till.
+När tiden är slut får barnet göra klart sin uppgift (högst två minuter till), och sedan går alla
+dinosaurier och Bippo och lägger sig. Spelet är då låst, även om sidan laddas om.
+
+Lås upp så här: håll inne knappen "Vuxna" i tre sekunder och svara på räknetalet. Samma tal
+skyddar vuxenmenyn medan timern går. Låset gäller bara spelet, inte resten av telefonen.
+
 ## Hemligt
 
 Svep upp, upp, ner, ner, vänster, höger, vänster, höger på startskärmen eller kartan (eller använd piltangenterna på datorn), så spelas ett litet jingel och spelet blir ett 8-bitarsspel: pixlig grafik, linjer som på en gammal tv, dinosaurier i regnbågens färger och ljudeffekter i fyrkantsvåg. Det gäller tills sidan laddas om.
