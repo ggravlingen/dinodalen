@@ -1,6 +1,9 @@
 /* ---------- repliker (alla saker Bippo säger) ---------- */
 /* Zachesaurus rex stavas fonetiskt i det som sägs, så att Alma uttalar det rätt. Skylten visar rätt stavning. */
 const ZACHE='Zackesaurus rex';
+/* bokstävernas namn, stavade så att Alma säger dem rätt */
+const LETTERS={A:'a',B:'be',C:'se',D:'dé',E:'e',F:'eff',G:'ge',H:'hå',I:'i',J:'ji',K:'kå',L:'ell',M:'emm',N:'enn',O:'o',P:'pe',Q:'ku',R:'err',S:'ess',T:'te',U:'u',V:'ve',W:'dubbelvé',X:'eks',Y:'y',Z:'säta',Å:'å',Ä:'ä',Ö:'ö'};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
 const T={
   together:'Hmm, inte riktigt. Vi räknar tillsammans!',
   mapAgain:'Var vill du gå? Tryck på en plats!',
@@ -42,6 +45,12 @@ const T={
   buildPattern:p=>`Följ mönstret: ${[...p,...p].join(', ')}.`,
   buildWrong:c=>`Nu ska det vara en ${c} kloss!`,
   buildDone:n=>`Ja! ${sv(n)} klossar. Nu är dinon varm!`,
+  trainIntro:w=>`Nu ska vi stava till ${w}! Tryck på bokstäverna i rätt ordning.`,
+  trainLetter:l=>`${cap(l)}!`,
+  trainNext:l=>`Nu kommer bokstaven ${l}!`,
+  trainWord:w=>`${cap(w)}!`,
+  trainAsk:'Hur många bokstäver är det?',
+  trainDone:(w,n)=>`Ja! ${cap(w)} har ${sv(n)} bokstäver!`,
   sleepSoon:'Gäsp! Snart ska dinosaurierna sova. Du hinner leka lite till.',
   sleepNow:'God natt! Nu sover alla dinosaurier, och jag ska också sova. Vi leker en annan dag!',
   sleepTap:'Schh! Alla sover. Nu är det slut för idag.',

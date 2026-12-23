@@ -49,6 +49,8 @@ const sfx={
   boop:()=>tone(300,180,.18,'triangle',.15),
   dig:()=>noise(.25,.4,700),
   bell:k=>{const f=440*Math.pow(2,k/12);tone(f,f*1.001,.6,'sine',.16)},
+  toot:()=>[0,.32].forEach((d,i)=>[440,554,659].forEach(f=>tone(f,f*.99,i?.7:.22,'triangle',.09,d))),
+  choo:()=>[0,.22,.42,.6,.77,.93].forEach(d=>noise(.09,.13,1600,d)),
   yawn:()=>tone(520,170,1.1,'triangle',.09),
   snore:()=>tone(90,60,.8,'sawtooth',.05),
   burp:()=>{tone(150,70,.38,'sawtooth',.13);tone(120,60,.3,'square',.05,.08);noise(.3,.1,320)},
