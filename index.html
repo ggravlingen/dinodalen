@@ -204,7 +204,37 @@ html.retro .dino{animation:rainbow 3s linear infinite}
 @keyframes rainbow{to{filter:hue-rotate(360deg)}}
 html.retro #start h1{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;text-shadow:4px 4px 0 #e63946}
 @media (max-height:760px){.card{padding:16px 18px;gap:8px}.card h2{font-size:26px}.pill,.close{min-height:46px;padding:4px 12px;line-height:1.2}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* sovtimern: natten när alla sover, och räknetalet för vuxna */
+#app.night{--pan:#1c2148;--ink:#e9e7ff}
+#app.night #panel{border-top-color:#3b4386;color:var(--ink)}
+#app.night #stage{background:#1d2350}
+#app.night #robo{display:none}
+#app.night #adultbtn{border-color:#6f78c4}
+#app.night .ptitle,:root[data-theme=dark] #app.night .ptitle{color:#ffe9a8}
+.dusk{opacity:1;transition:opacity 7s linear}.dusk.off{opacity:0}
+.star{animation:star 3.4s ease-in-out infinite alternate}
+@keyframes star{to{opacity:.25}}
+.nwalk{animation:nwalk .42s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes nwalk{from{transform:rotate(-2deg)}to{transform:translateY(-6px) rotate(2deg)}}
+.slp{animation:slp 4.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes slp{50%{transform:scaleY(1.045)}}
+.lie .dino rect{display:none}
+#app.night .zz{font-size:20px;animation-name:zzn}
+@keyframes zzn{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(8px,-18px)}}
+.bedbot .mouth{transform-box:fill-box;transform-origin:center}
+#svg.talk .bedbot .mouth{animation:mouth .16s ease-in-out infinite alternate}
+#svg.talk .bedbot .ant{animation:blink .3s steps(1) infinite}
+.bedbot .shut,.bedbot.off .open{display:none}.bedbot.off .shut{display:inline}.bedbot.off .ant{fill:#7a4650}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two>div{display:flex;flex-direction:column;gap:8px}
+.two .pill,.mins .pill{flex:1 1 0;padding:4px 2px}
+.mins{gap:6px;flex-wrap:nowrap}
+#quiz .card{text-align:center}
+#quiz .q{font-weight:800;font-size:46px;line-height:1.1}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keys button{min-height:52px;border-radius:16px;border:3px solid #2d6a4f;background:transparent;font-weight:800;font-size:24px}
+.keys button:active{background:#2d6a4f;color:#fff}
+@media (prefers-reduced-motion:reduce){.zz{opacity:1!important}*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -238,20 +268,33 @@ html.retro #start h1{font-family:ui-monospace,Menlo,Consolas,monospace;letter-sp
       <button class="pill" data-mode="L">Lillen<br><small>mest tal 1–10</small></button>
       <button class="pill" data-mode="S">Stora<br><small>tal upp till 50</small></button>
     </div>
-    <p>Ljudeffekter:</p>
-    <div class="opt">
-      <button class="pill" data-sound="1">På</button>
-      <button class="pill" data-sound="0">Av</button>
+    <div class="two">
+      <div><p>Ljudeffekter:</p>
+        <div class="opt"><button class="pill" data-sound="1">På</button><button class="pill" data-sound="0">Av</button></div></div>
+      <div><p>Lugn musik:</p>
+        <div class="opt"><button class="pill" data-music="1">På</button><button class="pill" data-music="0">Av</button></div></div>
     </div>
-    <p>Lugn bakgrundsmusik:</p>
-    <div class="opt">
-      <button class="pill" data-music="1">På</button>
-      <button class="pill" data-music="0">Av</button>
+    <p id="sleepinfo"></p>
+    <div class="opt mins">
+      <button class="pill" data-sleep="0">Av</button><button class="pill" data-sleep="5">5</button><button class="pill" data-sleep="10">10</button><button class="pill" data-sleep="15">15</button><button class="pill" data-sleep="20">20</button><button class="pill" data-sleep="30">30</button>
     </div>
 <p style="font-size:14px;opacity:.75">Bippos röst: Alma (sv_SE-alma-medium) av yeagersthlm, licens CC BY 4.0, inspelad med talsyntesen Piper (öppen källkod).</p>
     <!-- __VERSION__ och __UPDATED__ byts ut av deploy-flödet (.github/workflows/deploy.yml) -->
     <p id="ver" data-v="__VERSION__" data-d="__UPDATED__" style="font-size:14px;opacity:.75"></p>
     <button class="close" id="adultclose">Stäng</button>
+  </div>
+</div>
+
+<!-- räknetal som bara vuxna klarar: låser upp när alla sover, och skyddar menyn medan sovtimern går -->
+<div id="quiz" class="ov" hidden>
+  <div class="card" role="dialog" aria-label="Räknetal för vuxna">
+    <h2>För vuxna</h2>
+    <p id="quizmsg"></p>
+    <div class="q" id="quizq"></div>
+    <div class="keys">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="x" aria-label="Radera">⌫</button><button data-k="0">0</button><span></span>
+    </div>
+    <button class="close" id="quizclose">Stäng</button>
   </div>
 </div>
 
@@ -261,7 +304,9 @@ html.retro #start h1{font-family:ui-monospace,Menlo,Consolas,monospace;letter-sp
 const $=s=>document.querySelector(s);
 const svg=$('#svg'),panel=$('#pc'),fx=$('#fx'),robo=$('#robo');
 const KEY='dinodalen.v1';
-const S={mode:'L',sound:true,music:false,seen:false,last:null};
+const S={mode:'L',sound:true,music:false,seen:false,last:null,
+  // sovtimern: klockslag (ms) när spelet somnar (0 = av), valda minuter, om Bippo har förvarnat, och om alla sover (låst)
+  sleepAt:0,sleepMin:0,warned:false,locked:false};
 // klistermärken finns inte längre: gammal sparad data läses, men stickers tas bort
 try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');if(d&&typeof d==='object'){Object.assign(S,d);delete S.stickers}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -321,6 +366,9 @@ const T={
   buildPattern:p=>`Följ mönstret: ${[...p,...p].join(', ')}.`,
   buildWrong:c=>`Nu ska det vara en ${c} kloss!`,
   buildDone:n=>`Ja! ${sv(n)} klossar. Nu är dinon varm!`,
+  sleepSoon:'Gäsp! Snart ska dinosaurierna sova. Du hinner leka lite till.',
+  sleepNow:'God natt! Nu sover alla dinosaurier, och jag ska också sova. Vi leker en annan dag!',
+  sleepTap:'Schh! Alla sover. Nu är det slut för idag.',
   hi:'Hej! Jag är Bippo.',
   welcome:'Hej! Jag är roboten Bippo. Välkommen till Dinodalen! Tryck på en plats.',
   welcomeBack:'Hej igen! Det är jag, Bippo. Var vill du gå?',
@@ -348,8 +396,8 @@ function robotIn(){
   const dg=ac.createGain();dg.gain.value=.6;dl.connect(dg);dg.connect(out);
   return vin;
 }
-function talk(on,id){if(on||id===sayId){robo.classList.toggle('talk',on);musicDuck()}}
-function hush(){sayId++;robo.classList.remove('talk');if(curSrc){curSrc.onended=null;try{curSrc.stop()}catch(e){}curSrc=null}musicDuck()}
+function talk(on,id){if(on||id===sayId){robo.classList.toggle('talk',on);svg.classList.toggle('talk',on);musicDuck()}}
+function hush(){sayId++;robo.classList.remove('talk');svg.classList.remove('talk');if(curSrc){curSrc.onended=null;try{curSrc.stop()}catch(e){}curSrc=null}musicDuck()}
 window.__missing=[];
 function say(text,then,retry){
   hush();
@@ -474,6 +522,7 @@ const sfx={
   boop:()=>tone(300,180,.18,'triangle',.15),
   dig:()=>noise(.25,.4,700),
   bell:k=>{const f=440*Math.pow(2,k/12);tone(f,f*1.001,.6,'sine',.16)},
+  yawn:()=>tone(520,170,1.1,'triangle',.09),
   snore:()=>tone(90,60,.8,'sawtooth',.05),
   burp:()=>{tone(150,70,.38,'sawtooth',.13);tone(120,60,.3,'square',.05,.08);noise(.3,.1,320)},
   whoosh:()=>{noise(.6,.22,2400);tone(260,820,.5,'sine',.04)},
@@ -610,14 +659,15 @@ function grid(cols,rows,x0,dx,y0,dy){const a=[];for(let r=0;r<rows;r++)for(let c
 
 /* ---------- belöning ---------- */
 const confetti=()=>Array.from({length:44},(_,i)=>`<i class="cf" style="left:${Math.random()*100}%;background:${COLS[i%6]};animation-delay:${(Math.random()*1.2).toFixed(2)}s"></i>`).join('');
+let partyEnd=0; // när Bippo har pratat klart vid belöningen (0 = inte än)
 function celebrate(msg,id){
-  busy=true;S.last=id;save();sfx.chime();
+  busy=true;partyEnd=0;S.last=id;save();sfx.chime();
   fx.hidden=false;
   robo.classList.remove('flash');robo.getBoundingClientRect();robo.classList.add('flash');
   robo.classList.add('party');
   fx.innerHTML=confetti()+`<div class="fxb"><button class="big" id="re" aria-label="Spela igen"><svg viewBox="0 0 32 32"><path d="M26 16a10 10 0 1 1-3-7.1M26 4v6h-6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
   $('#re').onclick=()=>{audio();go(id)};
-  say(msg);
+  say(msg,()=>{partyEnd=Date.now()});
 }
 
 /* ---------- platser ---------- */
@@ -650,7 +700,7 @@ const buildPhrases=()=>{const o=[];buildSizes().forEach(n=>o.push(T.buildIntro(n
   for(const a of BC)for(const b of BC){if(a===b)continue;o.push(T.buildPattern([a.n,b.n]),T.buildPattern([a.n,a.n,b.n]),T.buildPattern([a.n,b.n,b.n]));for(const c of BC)if(c!==a&&c!==b)o.push(T.buildPattern([a.n,b.n,c.n]))}return o};
 const sharePhrases=()=>{const o=[];for(let k=1;k<=4;k++){o.push(T.shareRight(k));for(const d of [2,3])o.push(T.shareIntro(d,d*k))}return o};
 const applePhrases=()=>{const o=[];for(let n=1;n<=R.apple.S[1];n++)o.push(T.apStart(n),T.apPlus(n),T.apMinus(n));apPairs().forEach(([x,y])=>o.push(T.apPlusRight(x,y),T.apMinusRight(x+y,y)));return o};
-const scenePhrases=id=>id==='build'?buildPhrases():id==='apple'?applePhrases():id==='share'?sharePhrases():id==='map'?[...NUMS,...STAT,...PLACES.map(p=>p.name+'!')]:(DYN[id]||[]).flatMap(f=>range(id).map(f));
+const scenePhrases=id=>id==='sleep'?[T.sleepNow,T.sleepTap,T.welcomeBack]:id==='build'?buildPhrases():id==='apple'?applePhrases():id==='share'?sharePhrases():id==='map'?[...NUMS,...STAT,...PLACES.map(p=>p.name+'!')]:(DYN[id]||[]).flatMap(f=>range(id).map(f));
 window.allPhrases=()=>[...new Set([...scenePhrases('map'),...Object.keys(DYN).flatMap(scenePhrases)])];
 const scenes={};
 
@@ -1063,13 +1113,104 @@ drop(d,i,cx,cy,sx,sy,moved,el){
   });
 }};
 
+/* ---------- natten: sovtimern är slut, alla sover och spelet är låst ---------- */
+const lid=(x,y,w=10)=>`<path d="M${x-w/2} ${y} q${w/2} ${w/2} ${w} 0" stroke="#222" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+const babyS=c=>baby(c).replace(/<circle cx="6" cy="-4".*?<circle cx="7" cy="-4"[^>]*>/,lid(6,-4,8));
+const monsterS=monster.replace(/<g class="meyes">.*?<\/g>/,lid(-10,-7,12)+lid(10,-7,12)).replace(/<path class="mhand"[^>]*>/,'');
+const superdogS=superdog.replace(/<circle cx="7" cy="-6".*?<circle cx="10\.5"[^>]*>/,lid(8,-6,12));
+const robotBed=robot().replace(/<circle cx="-16" cy="-28".*?<circle cx="20" cy="-29"[^>]*>/,m=>`<g class="open">${m}</g><g class="shut">${lid(-16,-27,16)}${lid(16,-27,16)}</g>`);
+// Zachesaurus rex ligger ner med halsen längs marken
+const zacheS=`<path d="M50 6 Q110 0 138 34 Q100 26 46 34Z" fill="#6fb7c9"/><ellipse cx="0" cy="6" rx="66" ry="34" fill="#6fb7c9"/><ellipse cx="0" cy="14" rx="40" ry="17" fill="#fff" opacity=".25"/>
+<path d="M-34 -14 Q-84 -8 -118 14 L-112 36 Q-74 30 -30 34Z" fill="#6fb7c9"/><ellipse cx="-126" cy="20" rx="30" ry="18" fill="#6fb7c9"/><rect x="-30" y="28" width="34" height="14" rx="7" fill="#5aa3b5"/><rect x="22" y="28" width="34" height="14" rx="7" fill="#5aa3b5"/>
+${lid(-128,12,13)}<path d="M-152 24 Q-142 30 -133 26" stroke="#222" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="-134" cy="20" r="4" fill="#ff8fa3" opacity=".6"/>`;
+const zzz=(x,y,d=0)=>[0,1,2].map(k=>`<text class="zz" x="${x+k*9}" y="${y-k*13}" style="animation-delay:${d+k}s">${k===1?'Z':'z'}</text>`).join('');
+let bedtime=false; // sant när spelet just har somnat: då går dinosaurierna in och lägger sig
+scenes.sleep={start(){
+  const slow=bedtime;bedtime=false;$('#app').classList.add('night');
+  // [x, y, från höger, stående figur, sovande figur, z:ans läge]
+  const D=(s,c,a,flip)=>[dino({s,c,a,flip}),`<g class="lie" transform="translate(0 9)">${dino({s,c,a,flip,sleep:true})}</g>`];
+  const A=[
+    [272,252,1,`<g transform="translate(0 -14) scale(.62)">${brachio}</g>`,`<g transform="scale(.78)">${zacheS}</g>`,[-104,-8]],
+    [82,300,0,`<g transform="scale(.72)">${superdog}</g>`,`<g transform="scale(.72)">${superdogS}</g>`,[34,-32]],
+    [64,372,0,...D(.74,'#7bc96f','#f4a261'),[26,-34]],
+    [338,350,1,...D(.74,'#f28482','#f6bd60',true),[-34,-34]],
+    [62,452,0,...D(.68,'#f6bd60','#e76f51'),[24,-32]],
+    [340,436,1,...D(.7,'#b79ced','#f6bd60',true),[-32,-32]],
+    [292,476,1,baby('#6fb7c9'),babyS('#6fb7c9'),null],
+    [112,482,0,baby('#ff9f68'),babyS('#ff9f68'),null],
+  ];
+  svg.innerHTML=bg('#1d2350','#24453c',205)
+   +Array.from({length:26},(_,i)=>`<circle class="star" cx="${(i*83)%560-80}" cy="${(i*47)%190-(i%3)*70}" r="${1.4+i%3*.7}" fill="#fff6d0" style="animation-delay:${-(i%7)*.6}s"/>`).join('')
+   +`<circle cx="318" cy="62" r="34" fill="#ffe9a8"/><circle cx="334" cy="52" r="30" fill="#1d2350"/>`
+   +`<path d="M-400 215 Q-40 160 140 200 Q300 170 800 212 L800 230 L-400 230Z" fill="#1d3a35"/>`
+   +`<g transform="translate(80 210)"><path d="M-62 26 Q-60 -66 0 -70 Q60 -66 62 26Z" fill="#3a3357"/><path d="M-40 26 Q-38 -42 0 -44 Q38 -42 40 26Z" fill="#14122a"/><g class="slp"><g transform="translate(0 2) scale(.85)">${monsterS}</g></g>${zzz(16,-30,.6)}</g>`
+   +`<rect class="dusk${slow?'':' off'}" x="-2000" y="-2000" width="4400" height="6000" fill="#ffb27a" fill-opacity=".45" pointer-events="none"/>`
+   +A.map(([x,y,rt],i)=>`<g class="nd" transform="translate(${slow?(rt?520:-120):x} ${y})"></g>`).join('')
+   // Bippos säng
+   +`<g transform="translate(200 424)"><rect x="-58" y="-72" width="116" height="80" rx="16" fill="#8a5a35"/><rect x="-46" y="-52" width="92" height="50" rx="14" fill="#fff"/><g class="bedbot${slow?'':' off'}"><g transform="translate(0 -2) scale(.86)">${robotBed}</g></g>
+<path d="M-60 12 Q0 -4 60 12 V66 H-60Z" fill="#5a6fd0"/><path d="M-60 12 Q0 -4 60 12 V24 Q0 8 -60 24Z" fill="#dfe4ff"/><circle cx="-34" cy="42" r="6" fill="#ffe9a8"/><circle cx="2" cy="36" r="6" fill="#ffe9a8"/><circle cx="36" cy="46" r="6" fill="#ffe9a8"/><rect x="-66" y="58" width="132" height="16" rx="7" fill="#8a5a35"/><g class="bz"></g></g>`
+   +`<rect data-t="hush" x="-2000" y="-2000" width="4400" height="6000" fill="#fff" opacity="0"/>`;
+  panel.innerHTML='<div class="ptitle">God natt!</div><div class="psub">Alla sover. Spelet är slut för idag.</div>';
+  const els=[...svg.querySelectorAll('.nd')];
+  const lie=i=>{const [,,,,z,zp]=A[i];els[i].innerHTML=`<g class="slp" style="animation-delay:${-i*.7}s">${z}</g>${zp?zzz(zp[0],zp[1],i*.45):''}`};
+  const nod=()=>{busy=false;svg.querySelector('.bedbot').classList.add('off');svg.querySelector('.bz').innerHTML=zzz(38,-66)};
+  if(!slow){A.forEach((_,i)=>lie(i));nod();return}
+  busy=true;sfx.yawn();later(60,()=>svg.querySelector('.dusk').classList.add('off'));
+  A.forEach(([x,y,rt,up],i)=>{
+    // figurerna är ritade åt olika håll: vänd dem så att de går framåt
+    els[i].innerHTML=`<g class="nwalk">${rt&&i>5?`<g transform="scale(-1 1)">${up}</g>`:up}</g>`;
+    later(300+i*420,()=>tween(els[i],[rt?520:-120,y],[x,y],2600,0,()=>{lie(i);if(i%3===0)sfx.snore()}));
+  });
+  later(6300,()=>say(T.sleepNow,()=>{sfx.snore();nod()}));
+},tap(){if(robo.classList.contains('talk'))return;sfx.snore();say(T.sleepTap)}};
+
+/* ---------- sovtimern ---------- */
+const WARN=120e3,GRACE=120e3; // förvarning före, och längsta tid för att göra klart en uppgift efteråt
+const sleepDue=()=>S.sleepAt>0&&Date.now()>=S.sleepAt;
+function setSleep(min){S.sleepMin=min;S.sleepAt=min?Date.now()+min*6e4:0;S.warned=false;save()}
+function fallAsleep(){setSleep(0);S.locked=true;bedtime=true;save();$('#start').hidden=true;go('sleep')}
+function wakeUp(){S.locked=false;save();go('map');say(T.welcomeBack)}
+let warnTry=0;
+function sleepTick(){
+  if(!$('#adult').hidden){syncSleep();return}
+  if(!$('#quiz').hidden||document.hidden||S.locked||!S.sleepAt)return;
+  const left=S.sleepAt-Date.now(),start=!$('#start').hidden,talking=robo.classList.contains('talk'),party=!fx.hidden;
+  if(left<=0){
+    // direkt på startskärmen och kartan; i en uppgift först när belöningen är klar, dock senast efter GRACE
+    if(start||(cur==='map'&&!busy)||(party&&partyEnd&&Date.now()-partyEnd>5000)||left<=-GRACE)fallAsleep();
+    return}
+  // Förvarna bara när Bippo är tyst och inget väntar på honom: say() avbryter en pågående replik och det som skulle hända efter den.
+  if(left<=WARN&&!S.warned&&!start&&!talking&&(!busy||(party&&partyEnd))&&Date.now()-warnTry>12e3){
+    warnTry=Date.now();sfx.yawn();say(T.sleepSoon,()=>{S.warned=true;save()})}
+}
+setInterval(sleepTick,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sleepTick()});
+
+/* ---------- räknetal för vuxna ---------- */
+let quizDone=null,quizAns=0,quizIn='',quizMiss=0;
+function quizNew(msg){const a=rand(6,9),b=rand(6,9);quizAns=a*b;quizIn='';$('#quizmsg').textContent=msg;$('#quizq').dataset.q=`${a} × ${b} = `;quizShow()}
+function quizShow(){const q=$('#quizq');q.textContent=q.dataset.q+(quizIn||'?')}
+function askAdult(done){quizDone=done;quizMiss=0;quizNew('Svara på talet för att fortsätta.');$('#quiz').hidden=false}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.k;if(k==='x'){quizIn=quizIn.slice(0,-1);quizShow();return}
+  quizIn+=k;quizShow();if(quizIn.length<2)return;
+  if(+quizIn===quizAns){$('#quiz').hidden=true;const f=quizDone;quizDone=null;f();return}
+  // efter tre fel stängs rutan, så att det inte går att gissa sig fram
+  if(++quizMiss>=3){$('#quiz').hidden=true;quizDone=null;return}
+  quizNew('Det var fel. Här är ett nytt tal.');
+});
+$('#quizclose').onclick=()=>{$('#quiz').hidden=true;quizDone=null};
+
 /* ---------- navigering ---------- */
 function go(id){
+  // låset sitter här: när tiden är slut leder alla vägar till natten
+  if(!S.locked&&sleepDue()){fallAsleep();return}
+  if(S.locked)id='sleep';
   if(id==='map'&&newVer){location.reload();return}
   if(id==='map')checkVer();
   gen++;busy=false;hush();robo.classList.remove('party');fx.innerHTML='';fx.hidden=true;cur=id;again=null;
   svg.setAttribute('viewBox','0 0 400 500');$('#stage').classList.remove('scroll','drag');$('#stage').scrollTop=0;
-  svg.innerHTML='';panel.innerHTML='';$('#home').hidden=id==='map';$('#adultbtn').hidden=id!=='map';
+  svg.innerHTML='';panel.innerHTML='';$('#home').hidden=id==='map'||id==='sleep';$('#adultbtn').hidden=id!=='map'&&id!=='sleep';$('#app').classList.toggle('night',id==='sleep');
   scenes[id].start();fitPix();
   preload(scenePhrases(id));
 }
@@ -1092,8 +1233,19 @@ function syncAdult(){
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('sel',b.dataset.mode===S.mode));
   document.querySelectorAll('[data-sound]').forEach(b=>b.classList.toggle('sel',(b.dataset.sound==='1')===!!S.sound));
   document.querySelectorAll('[data-music]').forEach(b=>b.classList.toggle('sel',(b.dataset.music==='1')===!!S.music));
+  syncSleep();
 }
-function openAdult(){syncAdult();$('#adult').hidden=false}
+function syncSleep(){
+  const left=S.sleepAt-Date.now();
+  $('#sleepinfo').textContent=!S.sleepAt?'Sovtimer (minuter):':left>0?`Sovtimer: alla somnar om ${Math.ceil(left/6e4)} min`:'Sovtimer: alla somnar när du stänger';
+  document.querySelectorAll('[data-sleep]').forEach(b=>b.classList.toggle('sel',+b.dataset.sleep===(S.sleepAt?S.sleepMin:0)));
+}
+// medan sovtimern går, och när alla sover, krävs räknetalet
+function openAdult(){
+  const f=()=>{syncAdult();$('#adult').hidden=false};
+  if(S.locked)askAdult(wakeUp);else if(S.sleepAt)askAdult(f);else f();
+}
+document.querySelectorAll('[data-sleep]').forEach(b=>b.onclick=()=>{setSleep(+b.dataset.sleep);syncSleep()});
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;save();syncAdult()});
 document.querySelectorAll('[data-sound]').forEach(b=>b.onclick=()=>{S.sound=b.dataset.sound==='1';save();syncAdult()});
 document.querySelectorAll('[data-music]').forEach(b=>b.onclick=()=>{S.music=b.dataset.music==='1';save();syncAdult();audio();musicSync()});
@@ -1112,7 +1264,7 @@ function fitPix(){if(!retro)return;const f=$('#pix');f.setAttribute('width',Math
 addEventListener('resize',fitPix);
 // koden fungerar på startskärmen och på kartan (inte mitt i en lek eller när vuxenmenyn är öppen)
 const startEl=$('#start');
-const konamiOn=()=>!startEl.hidden||(cur==='map'&&$('#adult').hidden&&fx.hidden);
+const konamiOn=()=>$('#quiz').hidden&&(!startEl.hidden||(cur==='map'&&$('#adult').hidden&&fx.hidden));
 const swipeEnd=(x,y)=>{if(!sw)return;const dx=x-sw[0],dy=y-sw[1];sw=null;
   if(!konamiOn()||Math.max(Math.abs(dx),Math.abs(dy))<30)return;konami(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'))};
 // fingret: pekhändelser, eftersom kartan scrollar och då avbryts pointer-händelserna
@@ -1127,7 +1279,9 @@ document.addEventListener('keydown',e=>{const d={ArrowUp:'U',ArrowDown:'D',Arrow
 $('#herosvg').innerHTML=dino({x:-20,y:0,s:1,c:'#8fd17a'})+`<g transform="translate(70 22) scale(.7)">${baby('#f6bd60')}</g><g transform="translate(-80 30) scale(.5)">${egg(1)}</g>`;
 function boot(d){
   if(d&&typeof d==='object'&&d.mode){Object.assign(S,d);delete S.stickers}
-  $('#go').onclick=()=>{audio();preload(scenePhrases('map'));sfx.chime();$('#start').hidden=true;go('map');say(S.seen?T.welcomeBack:T.welcome);S.seen=true;save()};
+  $('#go').onclick=()=>{audio();preload(scenePhrases('map'));sfx.chime();$('#start').hidden=true;go('map');if(cur!=='map')return;say(S.seen?T.welcomeBack:T.welcome);S.seen=true;save()};
+  // sover alla redan? Då visas natten direkt, utan startskärm
+  if(S.locked){$('#start').hidden=true;go('sleep')}
 }
 window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

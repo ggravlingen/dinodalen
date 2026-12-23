@@ -2,7 +2,7 @@
    Sidan och voice/manifest.json hämtas från nätet först (förbi webbläsarens cache), så att en ny version syns direkt när man är uppkopplad.
    Röstfiler, ikoner och typsnitt tas från cachen först.
    Spelar du in röstfiler igen under samma namn, höj CACHE-numret så att de gamla byts ut. */
-const CACHE='dinodalen-10';
+const CACHE='dinodalen-11';
 const CORE=['./','manifest.webmanifest','voice/manifest.json','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/icon-32.png','icons/icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(
   fetch('voice/manifest.json').then(r=>r.json()).then(m=>[...new Set(Object.values(m))].map(f=>'voice/'+f))
