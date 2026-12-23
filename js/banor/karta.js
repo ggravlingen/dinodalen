@@ -3,7 +3,7 @@ scenes.map={start(){
   const li=PLACES.findIndex(p=>p.id===S.last),next=PLACES[(li+1)%PLACES.length];
   const path=PLACES.map(p=>`${p.x},${p.y}`).join(' ');
   // kartan är högre än skärmen och går att scrolla (viewBox börjar ovanför 0)
-  svg.setAttribute('viewBox','0 -113 400 613');$('#stage').classList.add('scroll');
+  svg.setAttribute('viewBox','0 -113 400 621');$('#stage').classList.add('scroll');
   svg.innerHTML=bg('#bfe7f2','#8fd17a',-59)+sun(345,-75)+cloud(80,-87,.7)+cloud(220,-77,.55)
    +`<path d="M-400 -51 Q-100 -101 120 -55 Q260 -91 800 -51 L800 -31 L-400 -31Z" fill="#74bd63"/>`
    +fern(-10,500,.8,'#5aa64a')+fern(220,95,.4,'#6cb35a')+fern(410,250,.7,'#5aa64a')+fern(200,490,.5,'#6cb35a')+fern(200,200,.45,'#6cb35a')
@@ -18,3 +18,13 @@ scenes.map={start(){
 },tap(t,i){
   if(t!=='place')return;const p=PLACES[i];busy=true;sfx.pop();pop(svg.querySelectorAll('[data-t=place]')[i]);say(p.name+'!',()=>go(p.id));
 }};
+/* pilar för den som inte kan (eller vet att man kan) dra i kartan: syns bara när det finns mer åt det hållet */
+function mapArrows(){
+  const st=$('#stage'),on=cur==='map',max=st.scrollHeight-st.clientHeight;
+  $('#mapup').hidden=!on||st.scrollTop<8;$('#mapdn').hidden=!on||st.scrollTop>max-8;
+}
+const mapScroll=d=>{audio();sfx.pop();const st=$('#stage');st.scrollBy({top:d*st.clientHeight*.6,behavior:'smooth'})};
+$('#mapup').onclick=()=>mapScroll(-1);
+$('#mapdn').onclick=()=>mapScroll(1);
+$('#stage').addEventListener('scroll',mapArrows,{passive:true});
+addEventListener('resize',mapArrows);
