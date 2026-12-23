@@ -10,28 +10,37 @@ permissions:
 
 jobs:
   spela:
-    name: Spela igenom (${{ matrix.enhet }})
+    name: Spela igenom (${{ matrix.enhet }} ${{ matrix.del }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Playwrights image har webbläsarna färdiga. Versionen ska vara samma som i package.json.
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - enhet: android
-            motor: chromium
-          - enhet: iphone
-            motor: webkit
+        # Testerna delas upp på fyra maskiner som kör samtidigt.
+        enhet: [android, iphone]
+        del: [1/2, 2/2]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.motor }}
-      - run: npx playwright test --project=${{ matrix.enhet }}
+      - run: npx playwright test --project=${{ matrix.enhet }} --shard=${{ matrix.del }}
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: rapport-${{ matrix.enhet }}
+          name: rapport-${{ matrix.enhet }}-${{ strategy.job-index }}
           path: playwright-report/
           retention-days: 14
+
+  klart:
+    # En samlad bock för alla delar ovan, till exempel för att kräva gröna tester före merge.
+    name: Alla tester gröna
+    if: ${{ always() }}
+    needs: spela
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.spela.result }}" = success
