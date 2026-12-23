@@ -89,8 +89,7 @@ test('musiken: av från början, sänks när Bippo pratar, tystnar när sidan g�
   expect(await spel.page.evaluate(() => JSON.parse(localStorage['dinodalen.v1']).music)).toBe(false);
 });
 
-test('fungerar utan internet', {tag: '@ute'}, async ({spel, context, browserName}) => {
-  test.skip(browserName === 'webkit', 'Playwright kan inte testa offline-läget i WebKit');
+test('fungerar utan internet', {tag: '@ute'}, async ({spel, context}) => {
   const p = spel.page;
   await spel.öppna();
   await p.evaluate(() => navigator.serviceWorker.ready);
