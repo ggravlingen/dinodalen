@@ -10,10 +10,14 @@ module.exports = defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  workers: 4,
+  // färre åt gången på den riktiga sidan, så att GitHub Pages inte bromsar (429)
+  workers: ute ? 2 : process.platform === 'darwin' ? 3 : 4,
   reporter: process.env.CI ? [['list'], ['github'], ['html', {open: 'never'}]] : 'list',
   use: {
     baseURL: ute || 'http://localhost:8767/',
+    actionTimeout: 30_000,
+    // Service workern hämtar alla ljudfiler vid varje nytt besök. På den riktiga sidan får bara offline-testet göra det.
+    serviceWorkers: ute ? 'block' : 'allow',
     screenshot: 'only-on-failure',
     trace: process.env.CI ? 'on-first-retry' : 'off',
   },

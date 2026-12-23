@@ -47,10 +47,16 @@ jobs:
 
   kontroll:
     # Spelar några banor på den riktiga sidan. Blir det fel skickar GitHub ett mejl.
-    name: Kontrollera sidan som ligger ute
+    name: Kontrollera sidan som ligger ute (${{ matrix.enhet }})
     needs: deploy
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.maskin }}
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {enhet: android, motor: chromium, maskin: ubuntu-latest}
+          - {enhet: iphone, motor: webkit, maskin: macos-latest}
     env:
       ADRESS: ${{ needs.deploy.outputs.adress }}
       VERSION: ${{ needs.deploy.outputs.version }}
@@ -60,18 +66,19 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright install --with-deps ${{ matrix.motor }}
       - name: Vänta tills den nya versionen syns
         run: |
           for i in $(seq 40); do
-            if curl -fsS "$ADRESS?v=$i-$RANDOM" | grep -q "data-v=\"$VERSION\""; then echo "Version $VERSION ligger ute"; exit 0; fi
+            sida=$(curl -fsS "$ADRESS?v=$i-$RANDOM" || true)
+            if [[ $sida == *"data-v=\"$VERSION\""* ]]; then echo "Version $VERSION ligger ute"; exit 0; fi
             sleep 10
           done
           echo "::error::Version $VERSION syns inte på $ADRESS"; exit 1
-      - run: npx playwright test --grep @ute
+      - run: npx playwright test --project=${{ matrix.enhet }} --grep @ute
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: rapport-ute
+          name: rapport-ute-${{ matrix.enhet }}
           path: playwright-report/
           retention-days: 14

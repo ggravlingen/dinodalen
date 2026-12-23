@@ -65,8 +65,8 @@ så att telefonen aldrig blandar nya och gamla filer.
 ## Tester
 
 `tests/` spelar igenom alla banor, Bokstavstågets ord, sovtimern, musiken, konamikoden och
-offline-läget i en Androidmobil (Chromium) och en iPhone (WebKit, Safaris motor). GitHub Actions
-kör dem för varje PR (`.github/workflows/test.yml`). Kör dem själv så här (kräver Node och Python):
+offline-läget i en Androidmobil (Chromium) och en iPhone (WebKit, Safaris motor, på macOS). GitHub
+Actions kör dem för varje PR, uppdelade på fem maskiner samtidigt (`.github/workflows/test.yml`). Kör dem själv så här (kräver Node och Python):
 
 ```sh
 npm install

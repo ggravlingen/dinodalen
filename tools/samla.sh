@@ -18,7 +18,7 @@ YEAR=$(git log -1 --format=%cd --date=format-local:%Y)
 MONTH=$(git log -1 --format=%cd --date=format-local:%-m)
 DATE=$(git log -1 --format=%cd --date=format-local:%Y-%m-%d)
 START=$(git log -1 --format=%cd --date=format-local:%Y-%m-01)
-N=$(git log --first-parent --since="$START 00:00" --format=%H HEAD | wc -l)
+N=$(git log --first-parent --since="$START 00:00" --format=%H HEAD | wc -l | tr -d ' ')
 VERSION="$YEAR.$MONTH.$N"
 sed -i.bak "s/__VERSION__/$VERSION/g; s/__UPDATED__/$DATE/g" _site/index.html
 rm _site/index.html.bak

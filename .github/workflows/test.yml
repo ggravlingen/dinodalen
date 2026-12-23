@@ -10,17 +10,20 @@ permissions:
 
 jobs:
   spela:
-    name: Spela igenom (${{ matrix.enhet }})
-    runs-on: ubuntu-latest
+    name: Spela igenom (${{ matrix.enhet }} ${{ matrix.del }})
+    runs-on: ${{ matrix.maskin }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
+        # Testerna delas upp på flera maskiner som kör samtidigt.
+        # iPhone-testerna körs på macOS, där WebKit är närmast Safari.
         include:
-          - enhet: android
-            motor: chromium
-          - enhet: iphone
-            motor: webkit
+          - {enhet: android, motor: chromium, maskin: ubuntu-latest, del: 1/2}
+          - {enhet: android, motor: chromium, maskin: ubuntu-latest, del: 2/2}
+          - {enhet: iphone, motor: webkit, maskin: macos-latest, del: 1/3}
+          - {enhet: iphone, motor: webkit, maskin: macos-latest, del: 2/3}
+          - {enhet: iphone, motor: webkit, maskin: macos-latest, del: 3/3}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -28,10 +31,19 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.motor }}
-      - run: npx playwright test --project=${{ matrix.enhet }}
+      - run: npx playwright test --project=${{ matrix.enhet }} --shard=${{ matrix.del }}
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: rapport-${{ matrix.enhet }}
+          name: rapport-${{ matrix.enhet }}-${{ strategy.job-index }}
           path: playwright-report/
           retention-days: 14
+
+  klart:
+    # En samlad bock för alla delar ovan, till exempel för att kräva gröna tester före merge.
+    name: Alla tester gröna
+    if: ${{ always() }}
+    needs: spela
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.spela.result }}" = success
