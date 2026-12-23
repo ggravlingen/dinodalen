@@ -100,7 +100,8 @@ const test = base.extend({
     const spel = new Spel(page);
     await use(spel);
     expect(spel.fel, 'fel på sidan').toEqual([]);
-    expect(await page.evaluate(() => window.__missing), 'repliker utan ljudfil').toEqual([]);
+    // ett överhoppat test har aldrig öppnat sidan
+    if (page.url() !== 'about:blank') expect(await page.evaluate(() => window.__missing), 'repliker utan ljudfil').toEqual([]);
   },
 });
 module.exports = {test, expect};

@@ -51,6 +51,56 @@ test('kartan går att scrolla och alla platser öppnas', {tag: '@ute'}, async ({
   }
 });
 
+// Räknar ut hur många platser som syns helt, och hur stor del av pilarna som täcker en plats.
+const karta = s => s.page.evaluate(() => {
+  const st = document.querySelector('#stage').getBoundingClientRect();
+  const ringar = [...document.querySelectorAll('[data-t=place]')].map(g => {
+    const r = g.querySelector('circle').getBoundingClientRect(), m = new DOMPoint(0, 0).matrixTransform(g.getScreenCTM());
+    return {x: m.x, y: m.y, r: 52.5 * g.getScreenCTM().a, bredd: r.width};
+  });
+  const pilar = ['mapup', 'mapdn'].map(i => document.getElementById(i)).filter(e => !e.hidden);
+  return {
+    syns: ringar.map(p => p.y - p.r >= st.top - 1 && p.y + p.r <= st.bottom + 1 && p.x - p.r >= 0 && p.x + p.r <= innerWidth),
+    pilar: pilar.map(e => e.id),
+    täcker: pilar.some(e => {
+      const b = e.getBoundingClientRect(), r = 28, x = b.x + b.width / 2, y = b.y + b.height / 2;
+      return ringar.some(p => Math.hypot(p.x - x, p.y - y) < p.r + r);
+    }),
+  };
+});
+
+// 717 = appens yta på bilden från en iPhone 13 (750) minus kanten längst ner (34), som inte finns i testet
+for (const [namn, storlek] of [['enhetens skärm', null], ['iPhone 13 som app med för kort yta', {width: 390, height: 717}]])
+  test(`hela kartan syns utan att scrolla: ${namn}`, async ({spel}) => {
+    // webbläsaren på en iPhone har mindre yta än appen, så där gäller bara appens storlek
+    test.skip(!storlek && test.info().project.name === 'iphone', 'pilarna testas för sig');
+    if (storlek) await spel.page.setViewportSize(storlek);
+    await spel.starta('L');
+    const k = await karta(spel);
+    expect(k.syns).not.toContain(false);
+    expect(k.pilar).toEqual([]);
+  });
+
+test('på en låg skärm når man alla platser med pilarna', {tag: '@ute'}, async ({spel}) => {
+  const p = spel.page;
+  await p.setViewportSize({width: 375, height: 553});
+  await spel.starta('L');
+  const sedda = new Set();
+  const se = async () => { const k = await karta(spel); k.syns.forEach((v, i) => v && sedda.add(i)); expect(k.täcker, 'en pil täcker en plats').toBe(false); return k };
+  let k = await se();
+  expect(k.syns[0]).toBe(true); expect(k.pilar).toEqual(['mapup']);
+  for (let i = 0; i < 5 && k.pilar.includes('mapup'); i++) { await p.click('#mapup', {force: true}); await spel.vänta(900); k = await se() }
+  expect(k.syns.at(-1)).toBe(true); expect(k.pilar).toEqual(['mapdn']);
+  expect(sedda.size).toBe(k.syns.length);
+  await spel.plats('nest');
+  expect(await p.locator('.pil:visible').count()).toBe(0);
+  await p.click('#home');
+  await expect.poll(() => spel.scen()).toBe('map');
+  await expect(p.locator('#mapup')).toBeVisible();
+  await p.evaluate(() => fallAsleep());
+  expect(await p.locator('.pil:visible').count()).toBe(0);
+});
+
 test('konamikoden: svep och piltangenter på startskärm och karta, inte i en bana', async ({spel}) => {
   await spel.öppna();
   await spel.svep('UUDDLRRR'); expect(await spel.retro()).toBe(false);

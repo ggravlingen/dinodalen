@@ -8,7 +8,7 @@ function go(id){
   gen++;busy=false;hush();robo.classList.remove('party');fx.innerHTML='';fx.hidden=true;cur=id;again=null;
   svg.setAttribute('viewBox','0 0 400 500');$('#stage').classList.remove('scroll','drag');$('#stage').scrollTop=0;
   svg.innerHTML='';panel.innerHTML='';$('#home').hidden=id==='map'||id==='sleep';$('#adultbtn').hidden=id!=='map'&&id!=='sleep';$('#app').classList.toggle('night',id==='sleep');
-  scenes[id].start();fitPix();
+  scenes[id].start();fitPix();mapArrows();
   preload(scenePhrases(id));
 }
 svg.addEventListener('pointerdown',e=>{if(cur==='map')return;const t=e.target.closest('[data-t]');if(!t||busy)return;e.preventDefault();audio();scenes[cur].tap&&scenes[cur].tap(t.dataset.t,+t.dataset.i,t,e)});

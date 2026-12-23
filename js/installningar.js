@@ -24,6 +24,10 @@ function syncAdult(){
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('sel',b.dataset.mode===S.mode));
   document.querySelectorAll('[data-sound]').forEach(b=>b.classList.toggle('sel',(b.dataset.sound==='1')===!!S.sound));
   document.querySelectorAll('[data-music]').forEach(b=>b.classList.toggle('sel',(b.dataset.music==='1')===!!S.music));
+  // fyller appen inte skärmen på hemskärmen? Visa måtten, så att en skärmbild räcker för att felsöka
+  const m=$('#matt'),app=$('#app').getBoundingClientRect(),cs=getComputedStyle($('#mattprov'));
+  m.hidden=!matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||app.height>=screen.height-1;
+  m.textContent=`Skärm ${screen.width}×${screen.height}, yta ${innerWidth}×${Math.round(app.height)}, kant ${parseInt(cs.paddingTop)}/${parseInt(cs.paddingBottom)}`;
   syncSleep();
 }
 function syncSleep(){
