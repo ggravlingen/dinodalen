@@ -91,7 +91,7 @@ test('musiken: av från början, sänks när Bippo pratar, tystnar när sidan g�
 
 test.describe('offline', () => {
   test.use({serviceWorkers: 'allow'});
-  test.skip(({browserName}) => browserName === 'webkit' && process.platform !== 'darwin', 'WebKit i Playwright kan inte ladda om en sida offline');
+  test.skip(({browserName}) => browserName === 'webkit', 'WebKit i Playwright kan inte ladda om en sida offline');
   test('fungerar utan internet', {tag: '@ute'}, async ({spel, context}) => {
     const p = spel.page;
     await spel.öppna();

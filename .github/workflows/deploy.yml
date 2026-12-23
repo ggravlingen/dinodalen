@@ -49,24 +49,22 @@ jobs:
     # Spelar några banor på den riktiga sidan. Blir det fel skickar GitHub ett mejl.
     name: Kontrollera sidan som ligger ute (${{ matrix.enhet }})
     needs: deploy
-    runs-on: ${{ matrix.maskin }}
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
     timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {enhet: android, motor: chromium, maskin: ubuntu-latest}
-          - {enhet: iphone, motor: webkit, maskin: macos-latest}
+        enhet: [android, iphone]
     env:
       ADRESS: ${{ needs.deploy.outputs.adress }}
       VERSION: ${{ needs.deploy.outputs.version }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.motor }}
       - name: Vänta tills den nya versionen syns
         run: |
           for i in $(seq 40); do

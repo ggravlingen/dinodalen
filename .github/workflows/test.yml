@@ -11,26 +11,23 @@ permissions:
 jobs:
   spela:
     name: Spela igenom (${{ matrix.enhet }} ${{ matrix.del }})
-    runs-on: ${{ matrix.maskin }}
-    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    # Playwrights image har webbläsarna färdiga. Versionen ska vara samma som i package.json.
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
-        # Testerna delas upp på flera maskiner som kör samtidigt.
-        # iPhone-testerna körs på macOS, där WebKit är närmast Safari.
-        include:
-          - {enhet: android, motor: chromium, maskin: ubuntu-latest, del: 1/2}
-          - {enhet: android, motor: chromium, maskin: ubuntu-latest, del: 2/2}
-          - {enhet: iphone, motor: webkit, maskin: macos-latest, del: 1/3}
-          - {enhet: iphone, motor: webkit, maskin: macos-latest, del: 2/3}
-          - {enhet: iphone, motor: webkit, maskin: macos-latest, del: 3/3}
+        # Testerna delas upp på fyra maskiner som kör samtidigt.
+        enhet: [android, iphone]
+        del: [1/2, 2/2]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.motor }}
       - run: npx playwright test --project=${{ matrix.enhet }} --shard=${{ matrix.del }}
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}

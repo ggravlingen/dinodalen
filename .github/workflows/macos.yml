@@ -1,0 +1,35 @@
+name: iPhone-tester på macOS
+
+# WebKit på macOS är närmare Safari än på Linux. GitHub har ont om macOS-maskiner, så testet
+# kan få vänta länge eller aldrig starta. Därför ligger det för sig och stoppar ingen publicering.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # en ny ändring i samma PR ersätter en körning som fortfarande väntar
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  spela:
+    name: Spela igenom (iphone, macOS)
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install webkit
+      - run: npx playwright test --project=iphone
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: rapport-macos
+          path: playwright-report/
+          retention-days: 14

@@ -13,9 +13,10 @@ Ett räknespel för barn runt 4–5 år. Spelet är vanlig HTML, CSS och JavaScr
 
 ## Tester
 
-- Testerna ligger i `tests/` (Playwright) och körs av `.github/workflows/test.yml` för varje PR, i Chromium på Ubuntu (`android`) och WebKit på macOS (`iphone`), uppdelat på flera maskiner. De kör den hopsatta sidan från `tools/samla.sh`, alltså samma som publiceras. Låt GitHub köra hela sviten; kör lokalt bara det du ändrar, till exempel `npx playwright test tests/taget.spec.js --project=android`.
+- Testerna ligger i `tests/` (Playwright) och körs av `.github/workflows/test.yml` för varje PR, i Chromium (`android`) och WebKit (`iphone`), uppdelat på flera maskiner. `macos.yml` kör WebKit även på macOS, men blockerar inget. De kör den hopsatta sidan från `tools/samla.sh`, alltså samma som publiceras. Låt GitHub köra hela sviten; kör lokalt bara det du ändrar, till exempel `npx playwright test tests/taget.spec.js --project=android`.
 - Ny bana: lägg till en lösning i `LÖS` i `tests/banor.spec.js`, annars blir testet rött. Ny funktion: lägg till ett test i samma PR.
 - Tester märkta `@ute` körs också på den riktiga sidan efter publicering. Håll dem få: GitHub Pages svarar 429 vid för många hämtningar, och därför är service workern avstängd där utom i offline-testet.
+- Höjer du Playwright i `package.json`: höj imagen i `test.yml` och `deploy.yml` till samma version.
 - `package.json` är bara till för testerna. Spelet har inga beroenden.
 
 ## Filer
