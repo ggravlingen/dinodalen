@@ -1,0 +1,217 @@
+:root{color-scheme:light dark;--pan:light-dark(#fffdf5,#1b2420);--ink:light-dark(#23302a,#f2f5ef);--btn:#ffd166;--btnsh:#d9a03a;--deep:#2d6a4f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.4 'Baloo 2',system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;overflow:hidden;background:#bfe7f2}
+#svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+#svg [data-t]{cursor:pointer}
+#svg [data-t=brick]{cursor:grab}
+/* på Byggplatsen ska ett drag flytta klossen, inte sidan */
+#stage.drag #svg{touch-action:none}
+#top{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;gap:10px;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;pointer-events:none}
+#top .sp{flex:1}
+.rb{pointer-events:auto;width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 4px 0 rgba(0,0,0,.18);display:grid;place-items:center;padding:0;color:#2d3b33;position:relative}
+.rb:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.rb svg{width:32px;height:32px}
+#adultbtn{position:absolute;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);border:3px solid #2d6a4f;background:var(--pan);color:inherit;border-radius:18px;padding:4px 10px 2px;display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:15px;line-height:1.1;min-width:64px;min-height:44px;overflow:hidden}
+#adultbtn svg{width:24px;height:24px}
+#adultbtn small{font-weight:500;font-size:13px;opacity:.75}
+#adultbtn .fill{position:absolute;left:0;bottom:0;height:100%;width:0;background:rgba(231,111,81,.35);pointer-events:none}
+#adultbtn.hold .fill{width:100%;transition:width 3s linear}
+#robo{flex:none;width:88px;height:124px;border:0;background:none;padding:0;align-self:flex-end}
+#robo svg{width:100%;height:100%;overflow:visible}
+#robo .mouth,#robo .ant,#robo .arm{transform-box:fill-box;transform-origin:center}
+#robo .arm{transform-origin:top center}
+#robo.talk .mouth{animation:mouth .16s ease-in-out infinite alternate}
+@keyframes mouth{from{transform:scaleY(.25)}to{transform:scaleY(1.3)}}
+#robo.talk .ant{animation:blink .3s steps(1) infinite}
+@keyframes blink{50%{fill:#fff59d}}
+#robo.party svg{animation:dance .5s ease-in-out infinite alternate;transform-origin:50% 100%}
+#robo.party .arm{animation:wave .35s ease-in-out infinite alternate}
+#robo.party .arm.l{animation-name:wavel}
+@keyframes wavel{to{transform:rotate(120deg)}}
+#robo.wave .arm.r{animation:wave .3s ease-in-out 4 alternate}
+@keyframes wave{to{transform:rotate(-120deg)}}
+#robo.flash .scr{animation:scr .3s steps(1) 6}
+@keyframes scr{50%{fill:#ffb703}}
+#panel:has(#adultbtn:not([hidden])) #pc{padding-right:70px}
+.eq{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.eq svg{width:34px;height:42px}
+.eqp{display:flex;flex-direction:column;align-items:center;gap:2px}
+.eqp>b,.eq .op{font-weight:800;font-size:44px;line-height:1}
+.eq .op{color:#e76f51}
+.eqp .dots{gap:2px}.eqp .ones,.eqp .ten{padding:2px 3px;gap:2px}.eqp .d{width:9px;height:9px}
+.robostar{transform-box:fill-box;transform-origin:center}
+#robo.party .robostar{animation:robostar .5s ease-in-out infinite alternate}
+@keyframes robostar{to{transform:scale(1.35) rotate(20deg);fill:#fff59d}}
+[hidden]{display:none!important}
+#panel{position:relative;background:var(--pan);min-height:150px;padding:10px 8px calc(env(safe-area-inset-bottom) + 10px) 6px;display:flex;align-items:center;gap:6px;border-top:5px solid #2d6a4f}
+#pc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.tgt{display:flex;align-items:center;gap:10px}
+.tgt svg{width:54px;height:54px}
+.num{font-weight:800;font-size:64px;line-height:1}
+.dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:360px}
+.ten,.ones{display:flex;gap:3px;padding:4px 6px;border-radius:12px}
+.ten{background:rgba(45,106,79,.14)}
+.d{width:13px;height:13px;border-radius:50%;background:currentColor;opacity:.2;display:block}
+.d.on{opacity:1;background:#e76f51}
+.choices{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ch{width:84px;min-height:108px;border-radius:26px;border:0;background:var(--btn);box-shadow:0 7px 0 var(--btnsh);color:#3b2a10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px}
+.ch b{font-size:54px;line-height:1;font-weight:800}
+.ch .dots{gap:3px;max-width:76px}.ch .ten,.ch .ones{padding:2px 3px;gap:2px;flex-wrap:wrap;justify-content:center}
+.ch .d{width:9px;height:9px;opacity:.75;background:#3b2a10}
+.ch:active{transform:translateY(5px);box-shadow:0 2px 0 var(--btnsh)}
+.ch.no{background:#e9e4d8;box-shadow:0 7px 0 #bdb6a6;opacity:.6}
+.ch.ok{background:#8fd17a;box-shadow:0 7px 0 #5e9e4c}
+.ptitle{font-weight:800;font-size:40px;line-height:1.05;color:#2d6a4f}
+:root[data-theme=dark] .ptitle{color:#9fe0a4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ptitle{color:#9fe0a4}}
+.psub{font-size:16px;opacity:.75}
+/* svg anim */
+.in{transform-box:fill-box;transform-origin:center}
+.hint{animation:pulse 1.3s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.popi{animation:popi .45s ease-out}
+@keyframes popi{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+.shake{animation:shake .12s linear 6}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.bob{animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+.chew{animation:chew .25s linear 3}
+/* Zachesaurus rex: svans, blinkning, andning, sträcker halsen, hoppar och dansar */
+.ztail{transform-box:fill-box;transform-origin:0% 40%;animation:ztail 2.4s ease-in-out infinite alternate}
+@keyframes ztail{from{transform:rotate(-6deg)}to{transform:rotate(9deg)}}
+.zglad .ztail{animation-duration:.22s}
+.zeye{transform-box:fill-box;transform-origin:center;animation:eyeblink 4.2s infinite}
+.zneck{transform-box:fill-box;transform-origin:70% 100%;transition:transform .3s ease-out}
+.zneck.reach{transform:rotate(-10deg)}
+.zbody{transform-box:fill-box;transform-origin:50% 100%;animation:zbreath 3s ease-in-out infinite}
+@keyframes zbreath{50%{transform:scaleY(1.015)}}
+.zhop{animation:zhop .5s ease-out}
+@keyframes zhop{40%{transform:translateY(-22px)}70%{transform:translateY(2px)}}
+.zdance{animation:zdance .6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes zdance{0%,100%{transform:translateY(0) scaleY(1)}15%{transform:translateY(0) scaleY(.92)}50%{transform:translateY(-26px) scaleY(1.04) rotate(-2deg)}82%{transform:translateY(0) scaleY(.94)}}
+.burp{animation:burp 1.4s ease-out forwards}
+@keyframes burp{0%{opacity:0;transform:translateY(0) scale(.4)}20%{opacity:.9}100%{opacity:0;transform:translateY(-60px) scale(1.2)}}
+@keyframes chew{50%{transform:scaleY(.85)}}
+.lbl{font:800 30px 'Baloo 2',sans-serif;fill:#fff;stroke:#24323a;stroke-width:6px;paint-order:stroke;text-anchor:middle;pointer-events:none}
+.sm{font-size:22px;stroke-width:5px}
+.zz{font:800 26px 'Baloo 2',sans-serif;fill:#cfc8ff;animation:zz 3s ease-in-out infinite;opacity:0}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(30px,-60px)}}
+.mon .mbody{transform:translateY(0);transition:transform .45s cubic-bezier(.3,1.5,.6,1)}
+.mon.up .mbody{transform:translateY(-52px)}
+.mon.up .mhand{animation:wave .5s ease-in-out .5s 3 alternate;transform-box:fill-box;transform-origin:0 100%}
+@keyframes wave{to{transform:rotate(-25deg)}}
+.mon .meyes{animation:eyeblink 3.2s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes eyeblink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+/* kartan: monstret i grottans ikon blinkar och dinoungen i sjön doppar sig ibland */
+#svg .mblink{animation:mblink 5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes mblink{0%,60%,64%,90%,94%,100%{transform:scaleY(1)}62%,92%{transform:scaleY(.1)}}
+#svg .dunk{animation:dunk 7s ease-in-out infinite}
+@keyframes dunk{0%,62%{transform:translateY(0)}70%,80%{transform:translateY(32px)}88%{transform:translateY(-4px)}93%,100%{transform:translateY(0)}}
+#svg .ripple{animation:ripple 7s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ripple{0%,66%{opacity:0;transform:scale(.6)}72%{opacity:.9;transform:scale(1)}82%{opacity:0;transform:scale(2)}100%{opacity:0}}
+/* Byggplatsen: snö som faller, dinon huttrar och andas ut moln, rök ur skorstenen */
+.snow{animation:snowfall linear infinite}
+@keyframes snowfall{from{transform:translate(0,-40px)}to{transform:translate(24px,560px)}}
+.shiver{animation:shiver .14s linear infinite}
+@keyframes shiver{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.breath{opacity:0;animation:breath 2.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes breath{0%,50%{opacity:0;transform:translate(0,0) scale(.4)}60%{opacity:.9}100%{opacity:0;transform:translate(-26px,-14px) scale(1.4)}}
+.bdino{transition:opacity .7s}.bdino.gone{opacity:0}
+.gh{fill:#fff;fill-opacity:.35;stroke:#7b9cbb;stroke-width:2;stroke-dasharray:5 4}
+.gh.nx{stroke:#2d6a4f;stroke-width:3;fill-opacity:.7;animation:ghost 1s ease-in-out infinite alternate}
+@keyframes ghost{to{fill-opacity:.15}}
+.smoke{opacity:0;animation:smoke 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes smoke{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:.85}100%{opacity:0;transform:translate(14px,-70px) scale(1.8)}}
+.pat{display:flex;gap:5px;align-items:center}
+.pat i{display:block;width:26px;height:20px;border-radius:5px;box-shadow:inset 0 -5px rgba(0,0,0,.2)}
+.pat i.nx{outline:3px solid currentColor;outline-offset:2px}
+.pat i.gap{width:6px;box-shadow:none}
+#stage.scroll{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+#stage.scroll #svg{position:relative;inset:auto;height:auto;min-height:100%;aspect-ratio:400/560;max-width:560px;margin:0 auto}
+.fxsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.flow{stroke-dasharray:100;stroke-dashoffset:100;animation:lavaflow 4.2s ease-out forwards}
+@keyframes lavaflow{0%{stroke-dashoffset:100}40%{stroke-dashoffset:0;stroke:#ff7b2e;opacity:1}75%{stroke:#b5451b;opacity:.9}100%{stroke-dashoffset:0;stroke:#8d5a3b;opacity:0}}
+.lavaglow{animation:lavaglow 1.6s ease-in-out infinite alternate}
+@keyframes lavaglow{to{fill:#ffa94d}}
+.sdog .cape{animation:flap .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:100% 40%}
+@keyframes flap{from{transform:scaleY(1) skewY(0)}to{transform:scaleY(.82) skewY(4deg)}}
+.ff .halo{opacity:.12;transition:opacity .4s}.ff.on .halo{opacity:.9}
+.ff .core{fill:#a59b5a;transition:fill .3s}.ff.on .core{fill:#fff59d}
+/* overlays */
+#fx{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(255,255,255,.35);overflow:hidden}
+.cf{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes dance{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(8deg) translateY(-12px)}}
+.fxb{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;display:flex;gap:12px;z-index:2}
+.fxb .big{width:56px;height:56px;box-shadow:0 4px 0 var(--btnsh)}
+.fxb .big svg{width:32px;height:32px}
+.fxb .big:active{transform:translateY(3px);box-shadow:0 1px 0 var(--btnsh)}
+.big{width:92px;height:92px;border-radius:50%;border:0;background:var(--btn);box-shadow:0 7px 0 var(--btnsh);display:grid;place-items:center;color:#3b2a10}
+.big svg{width:50px;height:50px}
+.big:active{transform:translateY(5px);box-shadow:0 2px 0 var(--btnsh)}
+.ov{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,40,30,.55)}
+.card{background:var(--pan);color:var(--ink);border-radius:28px;padding:22px;width:min(100%,420px);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-size:30px;line-height:1.1}
+.card p{margin:0;font-size:16px}
+.opt{display:flex;gap:10px;flex-wrap:wrap}
+.pill{flex:1 1 140px;min-height:52px;border-radius:16px;border:3px solid #2d6a4f;background:transparent;font-weight:700;font-size:17px;padding:8px 12px}
+.pill.sel{background:#2d6a4f;color:#fff}
+.close{min-height:52px;border-radius:16px;border:0;background:var(--btn);color:#3b2a10;font-weight:800;font-size:20px}
+#start{position:fixed;inset:0;z-index:20;background:#2d6a4f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
+#start h1{margin:0;font-size:clamp(44px,13vw,64px);line-height:1.05;color:#ffd166}
+#start p{margin:0;opacity:.85;font-size:17px;max-width:30ch}
+#start svg.hero{width:min(80vw,320px)}
+#go{width:120px;height:120px;border-radius:50%;border:0;background:#ffd166;box-shadow:0 8px 0 #c98f2a;display:grid;place-items:center;animation:pulse 1.4s ease-in-out infinite}
+#go svg{width:60px;height:60px;margin-left:8px}
+#startadult{margin-top:14px;min-height:48px;padding:8px 20px;border-radius:24px;border:2px solid #ffd166;background:transparent;color:#fff;font-weight:700;font-size:17px}
+@media (max-width:380px){#robo{width:70px;height:100px}.choices{gap:7px}.ch{width:76px}.ch b{font-size:48px}.ch .dots{max-width:68px}.num{font-size:56px}}
+/* påskägg: Konamikoden (svep upp upp ner ner vänster höger vänster höger på startskärmen eller kartan) ger 8-bitarsläge */
+#start{touch-action:none}
+#start.crt,#app.crt{animation:crt .8s steps(8) 1}
+@keyframes crt{0%{filter:brightness(3) contrast(2);transform:scaleY(.02)}20%{filter:brightness(2);transform:scaleY(1.04)}40%{filter:brightness(.5) hue-rotate(90deg);transform:translateX(-6px)}60%{filter:brightness(1.6) hue-rotate(200deg);transform:translateX(5px)}80%{filter:brightness(.8);transform:none}100%{filter:none}}
+/* spelbilden: filterytan är begränsad till skärmytan (userSpaceOnUse). Med objectBoundingBox blev den jättestor av
+   bakgrundsrektanglarna, och då ritade Safari ingenting alls. Små bilder (Bippo, startdinon) använder #pixs. */
+html.retro #svg{filter:url(#pix);overflow:hidden}
+html.retro #herosvg,html.retro #robo svg{filter:url(#pixs)}
+html.retro #stage::after,html.retro #start::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.13) 2px 4px)}
+html.retro .dino{animation:rainbow 3s linear infinite}
+@keyframes rainbow{to{filter:hue-rotate(360deg)}}
+html.retro #start h1{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;text-shadow:4px 4px 0 #e63946}
+@media (max-height:760px){.card{padding:16px 18px;gap:8px}.card h2{font-size:26px}.pill,.close{min-height:46px;padding:4px 12px;line-height:1.2}}
+/* sovtimern: natten när alla sover, och räknetalet för vuxna */
+#app.night{--pan:#1c2148;--ink:#e9e7ff}
+#app.night #panel{border-top-color:#3b4386;color:var(--ink)}
+#app.night #stage{background:#1d2350}
+#app.night #robo{display:none}
+#app.night #adultbtn{border-color:#6f78c4}
+#app.night .ptitle,:root[data-theme=dark] #app.night .ptitle{color:#ffe9a8}
+.dusk{opacity:1;transition:opacity 7s linear}.dusk.off{opacity:0}
+.star{animation:star 3.4s ease-in-out infinite alternate}
+@keyframes star{to{opacity:.25}}
+.nwalk{animation:nwalk .42s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes nwalk{from{transform:rotate(-2deg)}to{transform:translateY(-6px) rotate(2deg)}}
+.slp{animation:slp 4.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes slp{50%{transform:scaleY(1.045)}}
+.lie .dino rect{display:none}
+#app.night .zz{font-size:20px;animation-name:zzn}
+@keyframes zzn{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(8px,-18px)}}
+.bedbot .mouth{transform-box:fill-box;transform-origin:center}
+#svg.talk .bedbot .mouth{animation:mouth .16s ease-in-out infinite alternate}
+#svg.talk .bedbot .ant{animation:blink .3s steps(1) infinite}
+.bedbot .shut,.bedbot.off .open{display:none}.bedbot.off .shut{display:inline}.bedbot.off .ant{fill:#7a4650}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two>div{display:flex;flex-direction:column;gap:8px}
+.two .pill,.mins .pill{flex:1 1 0;padding:4px 2px}
+.mins{gap:6px;flex-wrap:nowrap}
+#quiz .card{text-align:center}
+#quiz .q{font-weight:800;font-size:46px;line-height:1.1}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keys button{min-height:52px;border-radius:16px;border:3px solid #2d6a4f;background:transparent;font-weight:800;font-size:24px}
+.keys button:active{background:#2d6a4f;color:#fff}
+@media (prefers-reduced-motion:reduce){.zz{opacity:1!important}*{animation:none!important;transition:none!important}}
