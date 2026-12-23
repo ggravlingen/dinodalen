@@ -1,7 +1,7 @@
 # Dinodalen
 
 Ett räknespel för barn runt 4–5 år. Man trycker sig runt i en dal med dinosaurier
-och räknar ägg, blad, stenar, dinoungar, ben och eldflugor. Roboten Bippo läser upp
+och räknar ägg, blad, stenar, dinoungar, ben, eldflugor och bokstäver. Roboten Bippo läser upp
 allt på svenska, så barnen behöver inte kunna läsa.
 
 **Spela:** https://ggravlingen.github.io/dinodalen/
@@ -19,6 +19,7 @@ allt på svenska, så barnen behöver inte kunna läsa.
 | Fossilberget | Gräver fram stora högar med tio ben och enstaka ben, upp till 50 |
 | Patriks hemliga monstergrotta | Tänder eldflugor (olika många varje gång) medan ett litet snällt monster tittar fram ibland |
 | Byggplatsen | En dino fryser i snön. Man drar klossar till ett hus i rätt antal och efter ett färgmönster (Lillen 3–8 klossar, Stora 8–20), tills dinon är varm |
+| Bokstavståget | Stavar ett ord med en bokstav i varje tågvagn och räknar sedan bokstäverna. Lillen har ord med 3–4 bokstäver och ser dem svagt i vagnarna, Stora stavar själv ord med 5–8 bokstäver |
 
 **Installera:** Öppna sidan i mobilen och välj *Lägg till på hemskärmen* (Safari: dela-knappen; Chrome: menyn). Då startar spelet i helskärm som en app, och när det har laddats en gång fungerar det utan internet, med Bippos röst och allt.
 
