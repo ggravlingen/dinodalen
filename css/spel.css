@@ -160,13 +160,10 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .cf{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall 2.8s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 @keyframes dance{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(8deg) translateY(-12px)}}
-.fxb{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;display:flex;gap:12px;z-index:2}
-.fxb .big{width:56px;height:56px;box-shadow:0 4px 0 var(--btnsh)}
-.fxb .big svg{width:32px;height:32px}
-.fxb .big:active{transform:translateY(3px);box-shadow:0 1px 0 var(--btnsh)}
-.big{width:92px;height:92px;border-radius:50%;border:0;background:var(--btn);box-shadow:0 7px 0 var(--btnsh);display:grid;place-items:center;color:#3b2a10}
-.big svg{width:50px;height:50px}
-.big:active{transform:translateY(5px);box-shadow:0 2px 0 var(--btnsh)}
+.re{width:min(100%,230px);height:112px;border-radius:32px;border:0;padding:0 12px 4px;background:var(--btn);box-shadow:0 8px 0 var(--btnsh);color:#3b2a10;display:flex;align-items:center;justify-content:center;gap:10px;animation:repulse 1.3s ease-in-out infinite}
+.re svg{width:88px;height:88px;flex:none}.re svg+svg{width:68px;height:68px}
+.re:active{transform:translateY(5px);box-shadow:0 3px 0 var(--btnsh);animation:none}
+@keyframes repulse{0%,100%{transform:scale(.97)}50%{transform:scale(1.03)}}
 .ov{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,40,30,.55)}
 .card{background:var(--pan);color:var(--ink);border-radius:28px;padding:22px;width:min(100%,420px);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px}
 .card h2{margin:0;font-size:30px;line-height:1.1}

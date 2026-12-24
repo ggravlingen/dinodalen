@@ -128,6 +128,24 @@ test('gissade siffror blir grå och ligger kvar, och nästa omgång börjar om',
   expect((await spel.siffror()).filter(x => x.grå)).toEqual([]);
 });
 
+test('spela igen kommer när svaret är sagt och startar om samma bana', async ({spel}) => {
+  const p = spel.page;
+  await spel.starta('L');
+  await spel.plats('volcano');
+  await p.evaluate(() => { window.sagt = []; const s = say; say = (t, f) => { sagt.push(t); return s(t, f) }; celebrate(T.volcanoRight(3), 'volcano') });
+  expect(await p.locator('#re').count()).toBe(0);
+  await spel.belöning();
+  expect(await p.evaluate(() => sagt.join('|') === [T.volcanoRight(3), T.playAgain].join('|'))).toBe(true);
+  // man kan trycka mitt i Bippos mening
+  expect(await p.evaluate(() => robo.classList.contains('talk'))).toBe(true);
+  const före = await p.evaluate(() => gen);
+  await p.click('#re', {force: true});
+  expect(await spel.scen()).toBe('volcano');
+  expect(await p.evaluate(() => gen)).toBe(före + 1);
+  await expect(p.locator('#re')).toHaveCount(0);
+  await expect(p.locator('#fx')).toBeHidden();
+});
+
 test('konamikoden: svep och piltangenter på startskärm och karta, inte i en bana', async ({spel}) => {
   await spel.öppna();
   await spel.svep('UUDDLRRR'); expect(await spel.retro()).toBe(false);

@@ -23,6 +23,7 @@ const T={
   fosOnes:t=>`Nu gräver vi små ben. Vi ska till ${sv(t)}.`,
   fosNoTens:'Nu behövs inga fler stora högar. Gräv små ben!',
   done:'Klart!',
+  playAgain:'Vill du spela igen? Tryck på den gula knappen!',
   fosGood:'Bra! Nu gräver vi små ben.',
   fosFirst:'Först de stora högarna, med tio ben!',
   fosDone:t=>{const tn=Math.floor(t/10),on=t%10;return `${tn===1?'En hög med tio':sv(tn)+' högar med tio'}${on?`, och ${cnt(on,'ett ben','ben')} till`:''}. Det blir ${sv(t)}!`},

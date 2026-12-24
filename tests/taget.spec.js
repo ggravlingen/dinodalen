@@ -37,7 +37,7 @@ test('fel bokstav, dubbla bokstäver och nytt ord', {tag: '@ute'}, async ({spel}
   await expect.poll(() => stavat(spel)).toBe('ÄPPLE');
   await spel.svara(5, {felFörst: true});
   await spel.belöning();
-  await spel.page.click('#re');
+  await spel.page.click('#re', {force: true});
   await expect.poll(() => spel.page.evaluate(() => scenes.train.k)).toBe(0);
   expect(await spel.page.evaluate(() => scenes.train.w)).not.toBe('ÄPPLE');
 });
