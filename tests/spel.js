@@ -61,15 +61,20 @@ class Spel {
       return true;
     }, [sel, k]);
   }
+  /** Svarsknapparna från vänster till höger. */
+  siffror() { return this.page.$$eval('.ch', b => b.map(e => ({n: +e.dataset.n, grå: e.disabled && e.classList.contains('no')}))) }
   /** Svarar först fel (Bippo räknar då tillsammans med barnet) och sedan rätt. */
   async svara(rätt, {felFörst = false} = {}) {
     const p = this.page;
     await expect(p.locator('.ch')).toHaveCount(3);
     if (felFörst) {
+      const före = await this.siffror();
       const fel = (await p.$$eval('.ch', b => b.map(e => +e.dataset.n))).find(n => n !== rätt);
       await p.click(`.ch[data-n="${fel}"]`, {force: true});
       await expect(p.locator('.ch.no')).toHaveCount(1);
-      await p.waitForFunction(() => document.querySelector('.ch') && !document.querySelector('.ch.no'), null, {timeout: 60_000});
+      // efter räkningen ligger siffrorna kvar i samma ordning, och den gissade är grå och avstängd
+      await p.waitForFunction(() => !busy, null, {timeout: 60_000});
+      expect(await this.siffror()).toEqual(före.map(x => ({...x, grå: x.n === fel})));
     }
     await p.click(`.ch[data-n="${rätt}"]`, {force: true});
   }

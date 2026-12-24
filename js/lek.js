@@ -2,14 +2,20 @@
 function dots(n,on=n){let h='',i=0;const d=()=>`<i class="d${i++<on?' on':''}"></i>`;for(let t=0;t<Math.floor(n/10);t++){h+='<span class="ten">';for(let k=0;k<10;k++)h+=d();h+='</span>'}if(n%10){h+='<span class="ones">';for(let k=0;k<n%10;k++)h+=d();h+='</span>'}return `<span class="dots">${h}</span>`}
 function showTarget(icon,n,on){panel.innerHTML=`<div class="tgt">${icon}<b class="num">${n}</b></div>${dots(n,on)}`}
 function showCount(icon,k){panel.innerHTML=`<div class="tgt">${icon}<b class="num">${k}</b></div>`}
-function choices(n,lo,right,wrong){
+function pick3(n,lo){
   const c=new Set([n]);
   for(const x of shuffle([n-1,n+1,n-2,n+2,n+3].filter(x=>x>=1&&x!==n&&x>=lo-1))){if(c.size>=3)break;c.add(x)}
-  const arr=shuffle([...c]);
-  panel.innerHTML=`<div class="choices">${arr.map(x=>`<button class="ch" data-n="${x}" aria-label="${x}"><b>${x}</b>${x<=10?dots(x):''}</button>`).join('')}</div>`;
+  return shuffle([...c]);
+}
+/* samma fråga i samma omgång: siffrorna ligger kvar och de som är provade är grå, så att barnet inte gissar på samma igen */
+let asked={};
+function choices(n,lo,right,wrong){
+  if(asked.g!==gen||asked.n!==n)asked={g:gen,n,arr:pick3(n,lo),no:new Set()};
+  const {arr,no}=asked;
+  panel.innerHTML=`<div class="choices">${arr.map(x=>`<button class="ch${no.has(x)?' no':''}"${no.has(x)?' disabled':''} data-n="${x}" aria-label="${x}"><b>${x}</b>${x<=10?dots(x):''}</button>`).join('')}</div>`;
   panel.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>{
     if(busy)return;audio();const x=+b.dataset.n;
-    if(x===n){b.classList.add('ok');right()}else{b.classList.add('no');sfx.boop();wrong()}
+    if(x===n){b.classList.add('ok');right()}else{no.add(x);b.classList.add('no');b.disabled=true;sfx.boop();wrong()}
   }));
 }
 function pop(el){const g=el.querySelector('.in')||el;g.classList.remove('popi','hint');g.getBoundingClientRect();g.classList.add('popi')}

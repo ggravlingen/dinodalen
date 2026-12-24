@@ -101,6 +101,33 @@ test('på en låg skärm når man alla platser med pilarna', {tag: '@ute'}, asyn
   expect(await p.locator('.pil:visible').count()).toBe(0);
 });
 
+test('gissade siffror blir grå och ligger kvar, och nästa omgång börjar om', async ({spel}) => {
+  const p = spel.page;
+  await spel.starta('L');
+  await spel.plats('nest');
+  const n = await p.locator('[data-t=egg]').count();
+  for (let i = 0; i < n; i++) { await spel.tryck('[data-t=egg]', i); await spel.vänta(100) }
+  await expect(p.locator('.ch')).toHaveCount(3);
+  const ordning = (await spel.siffror()).map(x => x.n), fel = ordning.filter(x => x !== n);
+  for (const [k, x] of fel.entries()) {
+    await p.click(`.ch[data-n="${x}"]`, {force: true});
+    expect(await p.evaluate(() => busy)).toBe(true);
+    await p.waitForFunction(() => !busy, null, {timeout: 60_000});
+    expect(await spel.siffror()).toEqual(ordning.map(n => ({n, grå: fel.slice(0, k + 1).includes(n)})));
+    // ett nytt tryck på den grå siffran gör ingenting
+    await p.evaluate(x => document.querySelector(`.ch[data-n="${x}"]`).click(), x);
+    expect(await p.evaluate(() => busy)).toBe(false);
+  }
+  await p.click(`.ch[data-n="${n}"]`, {force: true});
+  await spel.belöning();
+  await p.click('#re', {force: true});
+  await expect(p.locator('[data-t=egg]').first()).toBeAttached();
+  const m = await p.locator('[data-t=egg]').count();
+  for (let i = 0; i < m; i++) { await spel.tryck('[data-t=egg]', i); await spel.vänta(100) }
+  await expect(p.locator('.ch')).toHaveCount(3);
+  expect((await spel.siffror()).filter(x => x.grå)).toEqual([]);
+});
+
 test('konamikoden: svep och piltangenter på startskärm och karta, inte i en bana', async ({spel}) => {
   await spel.öppna();
   await spel.svep('UUDDLRRR'); expect(await spel.retro()).toBe(false);
