@@ -38,6 +38,7 @@ Ett räknespel för barn runt 4–5 år. Spelet är vanlig HTML, CSS och JavaScr
 - Bokstavståget (`train`, `js/banor/bokstavstaget.js`): orden och deras bilder ligger i `WORDS` (3–4 bokstäver för `L`, 5–8 för `S`), bokstävernas namn i `LETTERS` i `repliker.js`, och replikerna tas fram av `trainPhrases()`. Lägger du till ett ord: kolla att Alma uttalar det rätt (annars fältet `u`) och spela in replikerna.
 - Kartan (`#stage.scroll`) krymper upp till 15 % för att alla platser ska synas. Räcker inte det går den att scrolla, och då visas pilarna `#mapup` och `#mapdn` (`mapArrows()` i `karta.js`). Lita inte på att barnen drar med fingret. Blir kartan högre: ändra `viewBox` i `karta.js` och 1.5525 (höjd/bredd) i `spel.css`. Där väljs platser med `click`, så att ett drag inte öppnar en plats; i övriga scener används `pointerdown`.
 - Ingen lek får ha "game over". Fel svar leder till att Bippo räknar tillsammans med barnet. Siffrorna ligger sedan kvar i samma ordning och den gissade är grå (`choices()` i `lek.js`): slumpa aldrig om svaren mitt i en fråga.
+- Barnen kan inte läsa och letar inte i hörnen. En knapp de behöver ska ligga i rutan bredvid Bippo, vara stor, ha en bild de känner igen (till exempel platsens `ICON`) och sägas högt.
 - Testa på en smal mobilskärm (360 px bred): Bippo och tre svarsknappar ska få plats på en rad.
 
 ## Namn

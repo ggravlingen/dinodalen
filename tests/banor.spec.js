@@ -77,6 +77,12 @@ for (const [mode, namn] of [['L', 'Lillen'], ['S', 'Stora']])
       await LÖS[id](spel);
       await spel.belöning();
       expect(await spel.page.evaluate(() => S.last)).toBe(id);
+      // spela igen: en stor knapp i rutan bredvid Bippo, inte i ett hörn
+      const m = await spel.page.evaluate(() => {
+        const r = s => document.querySelector(s).getBoundingClientRect(), k = r('#re'), p = r('#panel'), b = r('#robo');
+        return {höjd: k.height, bredd: k.width, iRutan: k.top >= p.top && k.bottom <= p.bottom && k.right <= innerWidth && k.left >= b.right};
+      });
+      expect(m.höjd).toBeGreaterThan(90); expect(m.bredd).toBeGreaterThan(180); expect(m.iRutan).toBe(true);
       await spel.tyst();
       await spel.page.click('#home');
       await expect.poll(() => spel.scen()).toBe('map');

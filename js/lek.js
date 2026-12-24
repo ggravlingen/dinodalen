@@ -39,13 +39,17 @@ function grid(cols,rows,x0,dx,y0,dy){const a=[];for(let r=0;r<rows;r++)for(let c
 
 /* ---------- belöning ---------- */
 const confetti=()=>Array.from({length:44},(_,i)=>`<i class="cf" style="left:${Math.random()*100}%;background:${COLS[i%6]};animation-delay:${(Math.random()*1.2).toFixed(2)}s"></i>`).join('');
-let partyEnd=0; // när Bippo har pratat klart vid belöningen (0 = inte än)
+let partyEnd=0; // när Bippo har pratat klart vid belöningen och bjudit in till en ny omgång (0 = inte än)
 function celebrate(msg,id){
   busy=true;partyEnd=0;S.last=id;save();sfx.chime();
   fx.hidden=false;
   robo.classList.remove('flash');robo.getBoundingClientRect();robo.classList.add('flash');
   robo.classList.add('party');
-  fx.innerHTML=confetti()+`<div class="fxb"><button class="big" id="re" aria-label="Spela igen"><svg viewBox="0 0 32 32"><path d="M26 16a10 10 0 1 1-3-7.1M26 4v6h-6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
-  $('#re').onclick=()=>{audio();go(id)};
-  say(msg,()=>{partyEnd=Date.now()});
+  fx.innerHTML=confetti();
+  // knappen kommer först när svaret är sagt, annars kan ett snabbt extra tryck på en siffra hoppa över belöningen
+  say(msg,()=>{
+    panel.innerHTML=`<button class="re" id="re" aria-label="Spela igen"><svg viewBox="-55 -55 110 110" aria-hidden="true"><circle r="50" fill="#fff" stroke="#2d6a4f" stroke-width="5"/>${ICON[id]}</svg><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 16a10 10 0 1 1-3-7.1M26 4v6h-6" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+    $('#re').onclick=()=>{audio();sfx.pop();go(id)};
+    say(T.playAgain,()=>{partyEnd=Date.now()});
+  });
 }
