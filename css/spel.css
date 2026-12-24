@@ -67,7 +67,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .ch .dots{gap:3px;max-width:76px}.ch .ten,.ch .ones{padding:2px 3px;gap:2px;flex-wrap:wrap;justify-content:center}
 .ch .d{width:9px;height:9px;opacity:.75;background:#3b2a10}
 .ch:active{transform:translateY(5px);box-shadow:0 2px 0 var(--btnsh)}
-.ch.no{background:#e9e4d8;box-shadow:0 7px 0 #bdb6a6;opacity:.6}
+.ch.no{background:#c9cdca;box-shadow:0 2px 0 #a3a8a5;color:#7c837f;transform:translateY(5px);cursor:default}.ch.no .d{background:#7c837f}
 .ch.ok{background:#8fd17a;box-shadow:0 7px 0 #5e9e4c}
 .ptitle{font-weight:800;font-size:40px;line-height:1.05;color:#2d6a4f}
 :root[data-theme=dark] .ptitle{color:#9fe0a4}
