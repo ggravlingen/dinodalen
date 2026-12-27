@@ -21,6 +21,7 @@ gear.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openAdult()}
 $('#startadult').onclick=()=>openAdult();
 function syncAdult(){
   const ve=$('#ver');ve.textContent=ve.dataset.v.startsWith('__')?'Utvecklingsversion (inte publicerad)':`Version ${ve.dataset.v}, senast ändrad ${ve.dataset.d}`;
+  $('#getver').hidden=!/^\d/.test(ve.dataset.v);$('#getver').disabled=false;
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('sel',b.dataset.mode===S.mode));
   document.querySelectorAll('[data-sound]').forEach(b=>b.classList.toggle('sel',(b.dataset.sound==='1')===!!S.sound));
   document.querySelectorAll('[data-music]').forEach(b=>b.classList.toggle('sel',(b.dataset.music==='1')===!!S.music));
@@ -30,6 +31,16 @@ function syncAdult(){
   m.textContent=`Skärm ${screen.width}×${screen.height}, yta ${innerWidth}×${Math.round(app.height)}, kant ${parseInt(cs.paddingTop)}/${parseInt(cs.paddingBottom)}`;
   syncSleep();
 }
+// hämtar den senaste versionen direkt. Inställningarna och Bippos röster ligger kvar.
+$('#getver').onclick=async()=>{
+  const ve=$('#ver'),b=$('#getver'),mine=ve.dataset.v;b.disabled=true;ve.textContent='Letar efter en ny version …';
+  try{
+    const v=await latest();
+    if(v===mine)ve.textContent=`Du har den senaste versionen, ${v}.`;
+    else{ve.textContent=`Hämtar ${v} …`;setTimeout(()=>reloadNew(true),700);return}
+  }catch(e){ve.textContent='Det gick inte att nå servern. Försök igen senare.'}
+  b.disabled=false;
+};
 function syncSleep(){
   const left=S.sleepAt-Date.now();
   $('#sleepinfo').textContent=!S.sleepAt?'Sovtimer (minuter):':left>0?`Sovtimer: alla somnar om ${Math.ceil(left/6e4)} min`:'Sovtimer: alla somnar när du stänger';
