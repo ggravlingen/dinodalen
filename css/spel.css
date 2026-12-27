@@ -183,6 +183,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .card p{margin:0;font-size:16px}
 .opt{display:flex;gap:10px;flex-wrap:wrap}
 .pill{flex:1 1 140px;min-height:52px;border-radius:16px;border:3px solid #2d6a4f;background:transparent;font-weight:700;font-size:17px;padding:8px 12px}
+.verrow{display:flex;align-items:center;gap:10px}.verrow p{flex:1}.verrow .pill{flex:none;min-height:44px;font-size:15px;border-width:2px;padding:4px 12px}
 .pill.sel{background:#2d6a4f;color:#fff}
 .close{min-height:52px;border-radius:16px;border:0;background:var(--btn);color:#3b2a10;font-weight:800;font-size:20px}
 #start{position:fixed;inset:0;z-index:20;background:#2d6a4f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}

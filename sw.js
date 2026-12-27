@@ -16,7 +16,9 @@ self.addEventListener('fetch',e=>{
  if(page||man){
   // sidan och replikernas manifest: nätet först, cachen om man är offline
   const key=page?'./':'voice/manifest.json';
-  e.respondWith(fetch(r.url,{cache:'no-store'}).then(res=>{if(res.ok){const c=res.clone();caches.open(CACHE).then(x=>x.put(key,c))}return res}).catch(()=>caches.match(key)));return}
+  // GitHubs servrar sparar ./ och index.html var för sig. Hämta alltid index.html, samma som versionskollen läser,
+  // annars kan kollen se en ny version medan omladdningen ger den gamla.
+  e.respondWith(fetch(page?'index.html':r.url,{cache:'no-store'}).then(res=>{if(res.ok){const c=res.clone();caches.open(CACHE).then(x=>x.put(key,c))}return res}).catch(()=>u.searchParams.has('v')?Response.error():caches.match(key)));return} // versionskollen (?v=) ska märka att nätet saknas
  if(u.origin==location.origin||u.host=='fonts.googleapis.com'||u.host=='fonts.gstatic.com'){
   // allt annat: cachen först, annars nätet (och spara det)
   e.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(res=>{if(res.ok||res.type=='opaque'){const c=res.clone();caches.open(CACHE).then(x=>x.put(r,c))}return res})))}

@@ -3,7 +3,7 @@ function go(id){
   // låset sitter här: när tiden är slut leder alla vägar till natten
   if(!S.locked&&sleepDue()){fallAsleep();return}
   if(S.locked)id='sleep';
-  if(id==='map'&&newVer){location.reload();return}
+  if(id==='map'&&newVer&&reloadNew())return;
   if(id==='map')checkVer();
   gen++;busy=false;hush();robo.classList.remove('party');fx.innerHTML='';fx.hidden=true;cur=id;again=null;
   svg.setAttribute('viewBox','0 0 400 500');$('#stage').classList.remove('scroll','drag');$('#stage').scrollTop=0;

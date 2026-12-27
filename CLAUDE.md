@@ -50,5 +50,5 @@ Ett räknespel för barn runt 4–5 år. Spelet är vanlig HTML, CSS och JavaScr
 - Konamikoden (bara pilarna: svep `UUDDLRLR` på startskärmen eller kartan, eller piltangenterna; fingersvep läses med touch-händelser eftersom kartan scrollar) sätter klassen `retro` på `<html>` via `konami()` i `js/konami.js`: SVG-filtret `#pix` gör grafiken pixlig, `.dino` byter färg och `tone()` spelar fyrkantsvåg. Det sparas inte. `dino()` ger därför sina figurer klassen `dino`.
 
 ## Uppdateringar
-- `checkVer()` i `js/start.js` frågar servern (förbi cacherna) vilken version som ligger ute när sidan öppnas, när appen kommer fram igen och när man går till kartan. Är den nyare laddas sidan om, på startskärmen direkt, annars nästa gång man går till kartan. Lokalt (`__VERSION__`) görs ingen kontroll.
-- `sw.js` hämtar sidan och `voice/manifest.json` med `cache:'no-store'`.
+- `checkVer()` i `js/start.js` frågar servern vilken version som ligger ute när sidan öppnas, när appen kommer fram igen och när man går till kartan. Är den nyare laddas sidan om: direkt på startskärmen och när appen öppnas på kartan, annars nästa gång man går till kartan. Ger omladdningen ändå den gamla sidan försöker den igen, högst en gång i minuten. Lokalt (`__VERSION__`) görs ingen kontroll. Knappen `#getver` i vuxenmenyn gör samma sak direkt.
+- GitHubs servrar sparar `./` och `index.html` var för sig i upp till tio minuter, och bryr sig inte om `?v=`. Därför hämtar `sw.js` alltid `index.html`, samma adress som kollen läser, med `cache:'no-store'`.
