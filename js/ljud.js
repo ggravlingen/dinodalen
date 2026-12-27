@@ -56,6 +56,10 @@ const sfx={
   burp:()=>{tone(150,70,.38,'sawtooth',.13);tone(120,60,.3,'square',.05,.08);noise(.3,.1,320)},
   whoosh:()=>{noise(.6,.22,2400);tone(260,820,.5,'sine',.04)},
   clack:()=>{tone(1400,900,.05,'square',.06);noise(.06,.25,5000)},
+  rattle:()=>[0,.11,.2,.34].forEach((d,i)=>tone(1500-i*170,1000-i*90,.05,'triangle',.09,d)),
+  spray:()=>noise(1.6,.1,2600),
+  tiny:()=>[0,.14,.28,.42].forEach((d,i)=>tone(i%2?760:620,i%2?800:650,.07,'triangle',.08,d)),
+  groove:()=>[196,0,294,247,196,0,330,294].forEach((f,i)=>{if(f)tone(f,f*1.001,.2,'triangle',.11,i*.25);if(i%2)noise(.04,.07,5000,i*.25)}),
   giggle:()=>[0,.09,.18].forEach((d,i)=>tone(700+i*120,900+i*120,.07,'sine',.12,d)),
   beep:()=>{tone(1200,1200*1.001,.05,'square',.04);tone(1600,1600*1.001,.05,'square',.04,.07)},
 };

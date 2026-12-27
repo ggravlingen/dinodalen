@@ -35,4 +35,21 @@ scenes.fossils={start(){
   }
 },finish(){
   celebrate(T.fosDone(this.T),'fossils');
+},win(){
+  // Belöning: benen på tavlan flyger ihop till ett dinoskelett som dansar så att det skramlar.
+  const rack=$('#rack'),x=206,y=166;
+  svg.insertAdjacentHTML('beforeend',`<g class="win" pointer-events="none" transform="translate(${x} ${y})"><g class="dans"><g class="skel">${SKEL.map(([h,c])=>`<g class="part"><g class="${c}">${h}</g></g>`).join('')}</g></g></g>`);
+  const w=svg.lastElementChild,parts=[...w.querySelectorAll('.part')],from=parts.map((_,i)=>[(i-2.5)*52,rand(-60,40),rand(-200,200)]);
+  parts.forEach(p=>p.setAttribute('opacity',0));
+  const clatter=k=>{if(k)later(620,()=>{sfx.rattle();clatter(k-1)});else later(5000,()=>clatter(5))};
+  later(600,()=>{
+    let n=0;
+    anim(1900,(p,s)=>{
+      rack.setAttribute('opacity',Math.max(0,1-p*1.6).toFixed(2));
+      parts.forEach((e,i)=>{
+        const q=(s-.15-i*.2)/.6;if(q<0)return;if(n<=i){n=i+1;e.setAttribute('opacity',1);sfx.clack()}
+        const r=1-ease(Math.min(1,q)),[a,b,c]=from[i];e.setAttribute('transform',`translate(${(a*r).toFixed(1)} ${(b*r).toFixed(1)}) rotate(${(c*r).toFixed(0)})`);
+      });
+    },()=>{w.querySelector('.dans').classList.add('happy');clatter(5)});
+  });
 }};

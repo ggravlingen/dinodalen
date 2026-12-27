@@ -83,7 +83,9 @@ scenes.train={start(){
   const n=this.w.length,ask=()=>{busy=false;choices(n,2,()=>this.leave(),()=>countTogether(this.els,ask))};
   say(T.trainLetter(LETTERS[want]),()=>later(250,()=>say(T.trainWord(wordSay(this.o)),()=>say(T.trainAsk,ask))));
 },leave(){
+  celebrate(T.trainDone(wordSay(this.o),this.w.length),'train');
+},win(){
   // tåget tutar, kör iväg med ordet och kommer tillbaka från andra hållet
-  const tr=this.tr;celebrate(T.trainDone(wordSay(this.o),this.w.length),'train');later(500,()=>sfx.toot());
+  const tr=this.tr;later(500,()=>sfx.toot());
   later(2600,()=>{tr.classList.add('go');sfx.choo();tween(tr,[0,0],[-460,0],2200,0,()=>tween(tr,[460,0],[0,0],2200,0,()=>tr.classList.remove('go')))});
 }};

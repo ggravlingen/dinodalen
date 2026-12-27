@@ -68,6 +68,12 @@ const LÖS = {
   },
 };
 
+// det som händer när banan är klar
+const BELÖNING = {
+  nest: '.win .kid', forest: '.zdance', volcano: '.sdog', lake: '.win .sea', apple: '.win .ap', share: '.win .berry',
+  fossils: '.win .happy .skel', cave: '.win .disko', build: '.smk', train: '.go',
+};
+
 for (const [mode, namn] of [['L', 'Lillen'], ['S', 'Stora']])
   for (const id of Object.keys(LÖS))
     test(`${id} går att klara, ${namn}`, id === 'nest' && mode === 'L' ? {tag: '@ute'} : {}, async ({spel}) => {
@@ -83,9 +89,18 @@ for (const [mode, namn] of [['L', 'Lillen'], ['S', 'Stora']])
         return {höjd: k.height, bredd: k.width, iRutan: k.top >= p.top && k.bottom <= p.bottom && k.right <= innerWidth && k.left >= b.right};
       });
       expect(m.höjd).toBeGreaterThan(90); expect(m.bredd).toBeGreaterThan(180); expect(m.iRutan).toBe(true);
+      // banans egen belöning ska synas på skärmen, och vara borta när man går vidare
+      await expect.poll(() => spel.page.evaluate(sel => {
+        const st = document.querySelector('#stage').getBoundingClientRect();
+        return [...document.querySelectorAll(sel)].some(e => {
+          const b = e.getBoundingClientRect(), x = Math.min(b.right, st.right) - Math.max(b.left, st.left), y = Math.min(b.bottom, st.bottom) - Math.max(b.top, st.top);
+          return x > 12 && y > 12 && !e.closest('[opacity="0"]');
+        });
+      }, BELÖNING[id]), {timeout: 15_000}).toBe(true);
       await spel.tyst();
       await spel.page.click('#home');
       await expect.poll(() => spel.scen()).toBe('map');
+      expect(await spel.page.locator(BELÖNING[id]).count()).toBe(0);
     });
 
 test('alla platser på kartan testas', async ({spel}) => {

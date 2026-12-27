@@ -27,4 +27,21 @@ scenes.cave={start(){
   later(ms,()=>{const ms2=[...svg.querySelectorAll('.mon')];if(!ms2.length)return;
     const m=ms2[rand(0,ms2.length-1)];m.classList.add('up');
     later(2600,()=>{m.classList.remove('up');this.peek(rand(4000,8000))})});
+},win(){
+  // Belöning: båda monstren kommer fram och dansar disko medan dinon sover vidare.
+  svg.querySelectorAll('.mon').forEach(m=>m.setAttribute('visibility','hidden'));
+  $('#ffs').classList.add('disco');
+  svg.querySelector('[data-t=sleepy]').insertAdjacentHTML('beforebegin',`<g pointer-events="none">${[['#ff8fab',110],['#7bdff2',200],['#ffd166',290]].map(([c,x],i)=>`<g transform="translate(${x} 70)"><path class="beam" style="animation-delay:${-i*.9}s" d="M0 0 L-62 420 H62Z" fill="${c}" opacity=".16"/></g>`).join('')}</g>`);
+  const feet='<ellipse cx="-11" cy="30" rx="11" ry="6" fill="#5fb39b"/><ellipse cx="11" cy="30" rx="11" ry="6" fill="#5fb39b"/><path d="M-24 -2 q-12 -10 -10 -22" stroke="#7fd1b9" stroke-width="8" fill="none" stroke-linecap="round"/>';
+  svg.insertAdjacentHTML('beforeend',`<g class="win" pointer-events="none">${['<g class="disko">'+feet+monster+'</g>'].join('').repeat(2)}</g>`);
+  const m=[...svg.lastElementChild.children];
+  const groove=()=>{sfx.groove();later(2000,()=>sfx.groove());later(9000,groove)};
+  sfx.giggle();later(700,groove);
+  anim(36e5,(p,s)=>m.forEach((e,j)=>{
+    const d=j?-1:1,k=ease(Math.min(1,s/1.1)),t=s*Math.PI*2;
+    // två steg åt sidan, hopp i takt och ett varv runt då och då
+    const turn=s%8>6.8?Math.cos((s%8-6.8)/1.2*Math.PI*2):1;
+    const x=(j?352:48)+d*(14*k+12*Math.sin(t/2)),y=450-26*k-16*Math.abs(Math.sin(t))*k;
+    e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(9*Math.sin(t/2)*d).toFixed(1)}) scale(${(1.2*d*(Math.abs(turn)<.08?.08:turn)).toFixed(2)} 1.2)`);
+  }));
 }};

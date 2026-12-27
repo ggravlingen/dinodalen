@@ -155,8 +155,21 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 @keyframes flap{from{transform:scaleY(1) skewY(0)}to{transform:scaleY(.82) skewY(4deg)}}
 .ff .halo{opacity:.12;transition:opacity .4s}.ff.on .halo{opacity:.9}
 .ff .core{fill:#a59b5a;transition:fill .3s}.ff.on .core{fill:#fff59d}
+/* belöningarna: glada figurer, skelettet som dansar och monstrens disko */
+.happy{animation:happy .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes happy{from{transform:rotate(-4deg) translateY(0)}to{transform:rotate(4deg) translateY(-9px)}}
+.skel .jaw{animation:jaw .3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:100% 0}
+@keyframes jaw{to{transform:rotate(-13deg)}}
+.skel .kick{animation:kick .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:40% 0}.skel .kick.b{animation-delay:-.5s}
+@keyframes kick{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+.skel .wag{animation:wag .4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 60%}
+@keyframes wag{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.beam{animation:beam 2.6s ease-in-out infinite alternate}
+@keyframes beam{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+.disco .halo{animation:disco 3.6s linear infinite;opacity:.95!important}
+@keyframes disco{0%,100%{fill:#ff8fab}25%{fill:#ffd166}50%{fill:#7bdff2}75%{fill:#b8f2a0}}
 /* overlays */
-#fx{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(255,255,255,.35);overflow:hidden}
+#fx{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;overflow:hidden}
 .cf{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall 2.8s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 @keyframes dance{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(8deg) translateY(-12px)}}

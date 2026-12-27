@@ -18,4 +18,26 @@ scenes.nest={start(){
   busy=true;
   const ask=()=>{busy=false;choices(this.n,1,()=>celebrate(T.nestRight(this.n),'nest'),()=>countTogether(this.els,ask))};
   say(sv(k),()=>say(T.nestAsk,ask));
+},win(){
+  // Belöning: mamma dino kommer, bebisarna hoppar ur skalen och tågar efter henne på rad.
+  const n=this.els.length,gap=Math.min(36,200/Math.max(1,n-1)),y=262;
+  const from=this.els.map(e=>e.getAttribute('transform').match(/translate\(([-\d.]+) ([-\d.]+)\)/).slice(1).map(Number));
+  svg.insertAdjacentHTML('beforeend',`<g class="win" pointer-events="none"><g class="mum" transform="translate(-120 ${y})">${dino({s:1.15,c:'#5cb85c'})}</g>${from.map((p,i)=>`<g class="kid" opacity="0">${baby(COLS[i%6])}</g>`).join('')}</g>`);
+  const w=svg.lastElementChild,mum=w.querySelector('.mum'),kids=[...w.querySelectorAll('.kid')];
+  const put=(el,x,y,t,h=7)=>el.setAttribute('transform',`translate(${x.toFixed(1)} ${(y-h*Math.abs(Math.sin(t*7))).toFixed(1)}) rotate(${(5*Math.sin(t*7)).toFixed(1)})`);
+  const slot=(mx,i)=>mx-78-i*gap,line=(mx,t)=>{put(mum,mx,y,t,5);kids.forEach((k,i)=>put(k,slot(mx,i),y+31,t+i*.35))};
+  const walk=(a,b,t,then)=>anim(t,(p,s)=>line(a+(b-a)*p,s),then);
+  const round=()=>later(2200,()=>{sfx.giggle();walk(-60,480+n*gap,6000,round)});
+  later(300,()=>anim(1500,(p,s)=>put(mum,-120+(300+120)*p,y,s,5),()=>{
+    const each=Math.min(220,1500/n),tot=each*(n-1)+650;let out=0;
+    anim(tot,(p,s)=>{
+      put(mum,300,y,0);
+      kids.forEach((k,i)=>{
+        const q=(s*1000-i*each)/650;if(q<=0)return;
+        if(out<=i){out=i+1;k.setAttribute('opacity',1);sfx.pop();const e=this.els[i];e.querySelector('.in').innerHTML=shell;e.querySelector('.lbl').textContent=''}
+        const r=Math.min(1,q),x=slot(300,i);
+        k.setAttribute('transform',`translate(${(from[i][0]+(x-from[i][0])*r).toFixed(1)} ${(from[i][1]-12+(y+31-from[i][1]+12)*r-60*Math.sin(Math.PI*r)).toFixed(1)})`);
+      });
+    },()=>{sfx.giggle();walk(300,480+n*gap,3200,round)});
+  }));
 }};

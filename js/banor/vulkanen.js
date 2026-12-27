@@ -16,7 +16,7 @@ scenes.volcano={start(){
     const f=box.lastElementChild;later(4400,()=>f.remove());
     this.lava(rand(3000,6000));
   });
-},fly(ms){
+},win(){this.fly(300)},fly(ms){
   // Belöning: superhjältevalpen flyger förbi över firandet, från vänster eller höger, på mitten-höjd.
   later(ms,()=>{
     let layer=fx.querySelector('.fxsvg');
@@ -44,6 +44,6 @@ scenes.volcano={start(){
   if(t==='rock'&&!el.dataset.done&&this.erupted){el.dataset.done=1;const c=++this.c;el.querySelector('.lbl').textContent=c;pop(el);sfx.pop();say(sv(c))}
 },ask(){
   busy=false;const els=[...svg.querySelectorAll('[data-t=rock]')];
-  const again2=()=>{this.c=0;els.forEach(e=>delete e.dataset.done);choices(this.n,1,()=>{celebrate(T.volcanoRight(this.n),'volcano');this.fly(300)},()=>countTogether(els,()=>{busy=false;again2()}))};
+  const again2=()=>{this.c=0;els.forEach(e=>delete e.dataset.done);choices(this.n,1,()=>celebrate(T.volcanoRight(this.n),'volcano'),()=>countTogether(els,()=>{busy=false;again2()}))};
   say(T.volcanoAsk);again2();
 }};

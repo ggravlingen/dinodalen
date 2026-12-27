@@ -25,6 +25,13 @@ function countTogether(els,done){
     let i=0;const nx=()=>{if(i>=els.length){busy=false;done();return}const e=els[i++];const l=e.querySelector('.lbl');if(l)l.textContent=i;pop(e);say(sv(i),nx)};nx();
   });
 }
+/* kör f(p, sekunder) varje bildruta i ms millisekunder, p går från 0 till 1. Stannar när man lämnar banan. */
+function anim(ms,f,done){
+  const g=gen,t0=performance.now();
+  const step=now=>{if(g!==gen)return;const t=Math.max(0,now-t0),p=Math.min(1,t/ms);f(p,t/1000);if(p<1)requestAnimationFrame(step);else if(done)done()};
+  requestAnimationFrame(step);
+}
+const ease=p=>p<.5?2*p*p:1-((2-2*p)**2)/2;
 function tween(el,from,to,ms,arc,done){
   const g=gen,t0=performance.now(),s0=from[2]??1,s1=to[2]??1;
   const step=now=>{if(g!==gen)return;const p=Math.min(1,(now-t0)/ms);const e=p<.5?2*p*p:1-((2-2*p)**2)/2;
@@ -46,6 +53,7 @@ function celebrate(msg,id){
   robo.classList.remove('flash');robo.getBoundingClientRect();robo.classList.add('flash');
   robo.classList.add('party');
   fx.innerHTML=confetti();
+  if(scenes[id].win)scenes[id].win(); // banans egen belöning
   // knappen kommer först när svaret är sagt, annars kan ett snabbt extra tryck på en siffra hoppa över belöningen
   say(msg,()=>{
     panel.innerHTML=`<button class="re" id="re" aria-label="Spela igen"><svg viewBox="-55 -55 110 110" aria-hidden="true"><circle r="50" fill="#fff" stroke="#2d6a4f" stroke-width="5"/>${ICON[id]}</svg><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 16a10 10 0 1 1-3-7.1M26 4v6h-6" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
