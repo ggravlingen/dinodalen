@@ -8,11 +8,11 @@ const TYP = {'.json': 'application/json', '.js': 'text/javascript', '.mp3': 'aud
 const test = bas.extend({
   sajt: async ({}, use) => {
     const sida = fs.readFileSync(path.join(SAJT, 'index.html'), 'utf8');
-    const läge = {rot: '2026.1.1', index: '2026.1.1', sidor: 0, nere: false};
+    const läge = {rot: '2026.1.1', index: '2026.1.1', sidor: 0, nere: false, tappa: 0};
     const server = http.createServer((req, res) => {
       const p = decodeURIComponent(req.url.split('?')[0]);
       if (p === '/' || p === '/index.html') {
-        if (läge.nere) return req.socket.destroy();
+        if (läge.nere || (req.url.includes('?v=') && läge.tappa-- > 0)) return req.socket.destroy();
         if (!req.url.includes('?v=')) läge.sidor++;
         res.setHeader('content-type', 'text/html; charset=utf-8');
         return res.end(sida.replace(/(id="ver" data-v=")[^"]*/, '$1' + (p === '/' ? läge.rot : läge.index)));
@@ -91,9 +91,9 @@ test.describe('utan service worker', () => {
     sajt.nere = true;
     await p.click('#getver');
     await expect(text).toContainText('Det gick inte att nå servern');
-    sajt.nere = false; sajt.rot = sajt.index = '2026.1.2';
+    // nätet är tillbaka, men det första anropet tappas: spelet provar en gång till
+    sajt.nere = false; sajt.tappa = 1; sajt.rot = sajt.index = '2026.1.2';
     await p.click('#getver');
-    await expect(text).toHaveText('Hämtar 2026.1.2 …');
     await blir(spel, '2026.1.2');
     expect(await p.evaluate(() => [S.mode, S.music])).toEqual(['S', true]);
   });

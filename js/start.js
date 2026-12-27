@@ -17,8 +17,10 @@ if('serviceWorker' in navigator&&/^\d/.test($('#ver').dataset.v))addEventListene
    publicering: då försöker spelet igen, men laddar aldrig om sig självt mer än en gång i minuten. */
 let swReg=null,newVer=false,lastCheck=0,verTimer=0;
 const VERWAIT=6e4,VERKEY='dinodalen.reload';
-const latest=()=>fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).then(t=>{
+const askVer=()=>fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).then(t=>{
   const m=t.match(/id="ver" data-v="(\d[^"]*)"/);if(!m)throw Error('ingen version');return m[1]});
+// Safari kan tappa det första anropet när appen vaknar eller nätet just kommit tillbaka: prova en gång till
+const latest=()=>askVer().catch(()=>new Promise(r=>setTimeout(r,800)).then(askVer));
 function reloadNew(force){
   // utan sessionStorage går det inte att veta när sidan senast laddades om: ladda då bara om när någon ber om det
   try{if(!force&&Date.now()-(+sessionStorage.getItem(VERKEY)||0)<VERWAIT)return false;sessionStorage.setItem(VERKEY,Date.now())}catch(e){if(!force)return false}
