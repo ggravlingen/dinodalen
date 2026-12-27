@@ -72,6 +72,26 @@ const brachio=`<g class="ztail"><path d="M50 -5 Q110 -10 135 30 Q100 12 50 22Z" 
 <g class="zneck"><path d="M-42 -14 Q-74 -120 -58 -212 L-30 -212 Q-44 -120 -6 -22 Z" fill="#6fb7c9"/><ellipse cx="-34" cy="-16" rx="26" ry="18" fill="#6fb7c9"/>
 <g class="head"><ellipse cx="-56" cy="-218" rx="32" ry="19" fill="#6fb7c9"/><g class="zeye"><circle cx="-54" cy="-226" r="6" fill="#fff"/><circle cx="-56" cy="-226" r="3" fill="#222"/></g><path d="M-84 -212 Q-74 -205 -64 -210" stroke="#222" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="-70" cy="-214" r="4" fill="#ff8fa3" opacity=".6"/></g></g>`;
 
+/* figurer till belöningarna */
+/* sjödinon: (0,0) är vattenytan, tittar åt vänster */
+const seadino=`<path d="M58 14 Q92 6 98 -30 Q116 -8 104 30Z" fill="#a585e0"/><ellipse cx="14" cy="16" rx="62" ry="36" fill="#b79ced"/><path d="M0 -14 l9 -13 l9 12 l10 -11 l7 14" fill="#f6bd60"/>
+<path d="M-46 14 Q-34 -60 -52 -122 L-22 -132 Q-2 -60 14 0Z" fill="#b79ced"/><g fill="#a585e0" opacity=".7"><circle cx="-24" cy="-78" r="5"/><circle cx="-18" cy="-48" r="7"/><circle cx="-24" cy="-16" r="6"/><circle cx="34" cy="2" r="7"/></g>
+<ellipse cx="-50" cy="-134" rx="36" ry="23" fill="#b79ced"/><path d="M-30 -153 l5 -11 l7 10 l8 -5 l-3 15Z" fill="#f6bd60"/><circle cx="-54" cy="-142" r="7.5" fill="#fff"/><circle cx="-56" cy="-142" r="4" fill="#222"/><path d="M-80 -128 Q-68 -117 -54 -124" stroke="#222" stroke-width="2.8" fill="none" stroke-linecap="round"/><circle cx="-46" cy="-126" r="5" fill="#ff8fa3" opacity=".6"/>`;
+const rainbow=['#f28482','#f6bd60','#ffe680','#8fd17a','#6fb7c9','#b79ced'].map((c,i)=>`<path d="M${20+i*11} 340 A${180-i*11} ${190-i*11} 0 0 1 ${380-i*11} 340" stroke="${c}" stroke-width="11.5" fill="none"/>`).join('');
+/* myra: fötterna på y=0, tittar åt höger */
+const ant=`<g stroke="#4a2c2a" stroke-width="2.6" stroke-linecap="round" fill="none"><path class="al" d="M-6 -9 L-13 0"/><path class="al" d="M0 -9 L2 0"/><path class="al" d="M6 -9 L13 0"/><path d="M17 -20 Q20 -29 27 -29 M13 -21 Q14 -31 20 -34"/></g><ellipse cx="-15" cy="-13" rx="11" ry="8.5" fill="#7a4038"/><circle cx="0" cy="-12" r="7" fill="#8f4c42"/><circle cx="14" cy="-15" r="8.5" fill="#7a4038"/><circle cx="17" cy="-17" r="3" fill="#fff"/><circle cx="18" cy="-17" r="1.6" fill="#222"/><path d="M14 -11 q4 3 7 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+const berry=`<path d="M0 44 Q-52 14 -46 -20 Q-40 -44 0 -36 Q40 -44 46 -20 Q52 14 0 44Z" fill="#e63946"/><path d="M-36 -18 Q-30 -32 -14 -28" stroke="#fff" stroke-width="5" opacity=".45" fill="none" stroke-linecap="round"/><g fill="#ffe08a">${[[-24,-6],[-6,-14],[14,-8],[32,-12],[-16,12],[4,8],[22,10],[-4,26],[10,26]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.4" ry="4"/>`).join('')}</g><path d="M0 -34 L-30 -42 L-12 -46 L-14 -60 L0 -48 L14 -60 L12 -46 L30 -42Z" fill="#43aa58"/>`;
+/* dinoskelettet i delar: (0,0) är höften, tittar åt vänster. [svg, klass] */
+const skelBone=(x,y,u,v,w=8)=>`<path d="M${x} ${y} L${u} ${v}" stroke="#c9b79c" stroke-width="${w+3}" stroke-linecap="round"/><path d="M${x} ${y} L${u} ${v}" stroke="#fffaf0" stroke-width="${w}" stroke-linecap="round"/>`+[[x,y],[u,v]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="${w*.78}" fill="#fffaf0" stroke="#c9b79c" stroke-width="1.5"/>`).join('');
+const SKEL=[
+  [[[22,-6,10],[38,-12,9],[53,-19,8],[67,-27,7],[80,-36,6],[91,-46,5],[100,-57,4]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fffaf0" stroke="#c9b79c" stroke-width="1.5"/>`).join(''),'wag'],
+  [skelBone(10,0,22,38,10)+skelBone(22,38,8,72)+skelBone(8,74,-14,76,6),'kick b'],
+  [`<g fill="none" stroke-linecap="round">${['#c9b79c','#fffaf0'].map((c,k)=>`<g stroke="${c}" stroke-width="${k?5:8}">${[[-46,-34,26],[-33,-27,32],[-20,-20,32],[-7,-13,26]].map(([x,y,h])=>`<path d="M${x} ${y} q-13 ${h*.6} 3 ${h}"/>`).join('')}</g>`).join('')}</g>`+[[-62,-52,8],[-52,-42,9],[-40,-34,10],[-26,-26,10],[-12,-18,11],[4,-10,12]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fffaf0" stroke="#c9b79c" stroke-width="1.5"/>`).join(''),''],
+  [skelBone(-2,0,-16,36,10)+skelBone(-16,36,-6,72)+skelBone(-6,74,-30,76,6),'kick'],
+  [skelBone(-46,-22,-60,-6,5)+skelBone(-60,-6,-72,-14,4),''],
+  [`<g class="jaw"><path d="M-66 -62 L-116 -58 Q-122 -50 -112 -46 L-72 -46 Q-60 -50 -66 -62Z" fill="#fffaf0" stroke="#c9b79c" stroke-width="2"/></g><path d="M-58 -78 Q-60 -104 -84 -104 Q-98 -104 -104 -92 L-126 -84 Q-134 -76 -126 -66 L-72 -62 Q-58 -64 -58 -78Z" fill="#fffaf0" stroke="#c9b79c" stroke-width="2"/><path d="M-122 -66 l4 8 l5 -8 l5 8 l5 -8 l5 8 l5 -8 l5 8 l5 -7" fill="#fff" stroke="#c9b79c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="-82" cy="-86" r="9" fill="#5e3a20"/><circle cx="-84" cy="-87" r="3" fill="#fff"/><circle cx="-120" cy="-78" r="2.5" fill="#5e3a20"/>`,''],
+];
+
 /* små ikoner (för kartan och panelen) */
 const ICON={
   nest:`<ellipse cx="0" cy="16" rx="36" ry="13" fill="#8a5a35"/><g transform="translate(-15 2) scale(.38)">${egg(0)}</g><g transform="translate(15 2) scale(.38)">${egg(2)}</g><g transform="translate(0 -4) scale(.42)">${egg(4)}</g><path d="M-34 14 Q0 30 34 14" stroke="#6b4226" stroke-width="5" fill="none"/>`,

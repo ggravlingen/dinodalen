@@ -13,7 +13,7 @@ scenes.apple={start(){
    +`<g data-t="tree"><g class="in${this.plus?' hint':''}"><rect x="97" y="200" width="30" height="190" rx="10" fill="#8a5a35"/><circle cx="112" cy="175" r="88" fill="#4f9a4a"/><circle cx="64" cy="200" r="48" fill="#58a552"/><circle cx="160" cy="205" r="48" fill="#58a552"/>`
    +(this.plus?tree.slice(0,this.b+3).map(p=>`<g transform="translate(${p[0]} ${p[1]})">${appleP}</g>`).join(''):'')
    +`</g></g>`
-   +dino({x:300,y:262,s:.9,c:'#f6bd60',a:'#e76f51',flip:true})
+   +`<g id="adino">${dino({x:300,y:262,s:.9,c:'#f6bd60',a:'#e76f51',flip:true})}</g>`
    +`<path d="M200 380 L380 380 L366 462 Q290 476 214 462Z" fill="#c08552"/><g id="apples"></g><path d="M196 402 H384 L372 462 Q290 478 208 462Z" fill="#a06a3c" pointer-events="none"/><path d="M212 424 H368 M216 446 H364" stroke="#8a5a35" stroke-width="4" pointer-events="none"/>`;
   const box=$('#apples');
   box.innerHTML=Array.from({length:this.a},(_,i)=>{const p=slot(i);return `<g data-t="apple" data-i="${i}" transform="translate(${p[0]} ${p[1]})"><g class="in${this.plus?'':' hint'}"><circle r="18" fill="#fff" opacity=".001"/>${appleP}</g><text class="lbl sm" y="-18"></text></g>`}).join('');
@@ -52,4 +52,30 @@ tap(t,i,el){
   const show=()=>{choices(c,1,()=>celebrate(this.plus?T.apPlusRight(this.a,this.b):T.apMinusRight(this.a,this.b),'apple'),()=>countTogether(els(),()=>{busy=false;show()}));panel.insertAdjacentHTML('afterbegin',this.eq())};
   again=()=>say(this.plus?T.apAskPlus:T.apAskMinus);
   say(this.plus?T.apAskPlus:T.apAskMinus);show();
+},win(){
+  // Belöning: dinon jonglerar med fyra äpplen, äter ett och börjar om.
+  const N=4,A=226,B=330;
+  svg.insertAdjacentHTML('beforeend',`<g class="win" pointer-events="none">${`<g opacity="0"><g class="ap">${appleP}</g></g>`.repeat(N)}</g>`);
+  const ap=[...svg.lastElementChild.children],d=$('#adino');
+  // ett varv: hög båge från hand till hand och sedan snabbt tillbaka längs magen
+  const at=u=>u<.72?[A+(B-A)*u/.72,268-560*(u/.72)*(1-u/.72)]:[B-(B-A)*(u-.72)/.28,268+14*Math.sin(Math.PI*(u-.72)/.28)];
+  const show=()=>{
+    let thrown=0,beat=-1;d.classList.add('happy');
+    anim(5600,(p,s)=>{
+      ap.forEach((e,i)=>{
+        const t=s-i*.42;if(t<0)return;
+        if(thrown<=i){thrown=i+1;e.setAttribute('opacity',1);sfx.pop()}
+        const [x,y]=at((t/1.68)%1);
+        // de första ögonblicken kommer äpplet upp ur korgen
+        const k=Math.min(1,t/.3);e.setAttribute('transform',`translate(${(x+(290-x)*(1-k)).toFixed(1)} ${(y+(390-y)*(1-k)).toFixed(1)}) rotate(${(t*260).toFixed(0)})`);
+      });
+      const b=Math.floor(s/.42);if(b!==beat){beat=b;if(b>N&&b%2)tone(520,700,.07,'sine',.07)}
+    },()=>{
+      d.classList.remove('happy');
+      ap.forEach((e,i)=>{const m=e.getAttribute('transform').match(/translate\(([-\d.]+) ([-\d.]+)\)/);
+        tween(e,[+m[1],+m[2],1],i?[250+i*24,392,1]:[255,248,.3],420,i?20:40,()=>{e.setAttribute('opacity',0);if(!i)sfx.chomp()})});
+      later(2600,show);
+    });
+  };
+  later(400,show);
 }};

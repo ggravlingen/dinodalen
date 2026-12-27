@@ -46,4 +46,22 @@ tap(t,i,el){
   const els=[...svg.querySelectorAll('.given')].filter(e=>e.dataset.i==='0').sort((a,b)=>a.dataset.m-b.dataset.m);
   const show=()=>choices(this.per,1,()=>celebrate(T.shareRight(this.per),'share'),()=>countTogether(els,()=>{busy=false;show()}));
   again=()=>say(T.shareAsk);busy=false;say(T.shareAsk);show();
+},win(){
+  // Belöning: myror marscherar förbi och bär en jättestor jordgubbe. Sist kommer en liten som skyndar sig.
+  svg.insertAdjacentHTML('beforeend',`<g class="win" pointer-events="none"><g class="berry">${berry}</g>${[[150,1],[104,1.15],[44,1.15],[14,1.15],[-16,1.15],[-46,1.15],[-150,.75]].map(([x,s])=>`<g class="ant" data-x="${x}" data-s="${s}">${ant}</g>`).join('')}</g>`);
+  const w=svg.lastElementChild,ants=[...w.querySelectorAll('.ant')],b=w.querySelector('.berry');w.setAttribute('transform','translate(-900 0)');
+  const show=()=>{
+    const r=Math.random()<.5?1:-1,y=482;let beat=-1;
+    anim(7000,(p,s)=>{
+      w.setAttribute('transform',`translate(${(200+r*(-400+800*p)).toFixed(1)} ${y}) scale(${r} 1)`);
+      ants.forEach((a,i)=>{
+        const late=i===ants.length-1?-26*Math.sin(p*Math.PI*3):0,t=s*(late?17:11)+i;
+        a.setAttribute('transform',`translate(${(+a.dataset.x+late).toFixed(1)} ${(-2.5*Math.abs(Math.sin(t))).toFixed(1)}) scale(${a.dataset.s})`);
+        a.querySelectorAll('.al').forEach((l,j)=>l.setAttribute('transform',`rotate(${(16*Math.sin(t+j*2.1)).toFixed(0)} ${j*6-6} -9)`));
+      });
+      b.setAttribute('transform',`translate(0 ${(-66-2.5*Math.abs(Math.sin(s*11))).toFixed(1)}) rotate(${(5*Math.sin(s*5)).toFixed(1)})`);
+      const k=Math.floor(s/1.1);if(k!==beat){beat=k;if(k>0&&k<6)sfx.tiny()}
+    },()=>later(rand(1500,2500),show));
+  };
+  later(400,show);
 }};
